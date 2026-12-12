@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12305c">
+<title>Stellwerk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stellwerk">
+<link rel="canonical" href="https://stellwerk.thssn.dev/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Stellwerk">
+<meta property="og:description" content="Weichen stellen, Abfahrt geben. Jeden Tag ein neuer Gleisplan.">
+<meta property="og:url" content="https://stellwerk.thssn.dev/">
+<meta property="og:image" content="https://stellwerk.thssn.dev/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312305c'/%3E%3Cpath d='M20 54V34C20 22 44 24 44 10' fill='none' stroke='%23fbfaf5' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M20 54V12' fill='none' stroke='%23fbfaf5' stroke-width='7' stroke-linecap='round' opacity='.35'/%3E%3Ccircle cx='20' cy='36' r='7' fill='%23ffc21a'/%3E%3C/svg%3E">
+<meta name="description" content="Weichen stellen, Abfahrt geben: jeden Tag ein neuer Gleisplan.">
+<style>
+:root{
+  --blau:#12305c; --tief:#0a1f41; --oben:#1b4280; --linie:rgba(255,255,255,.3);
+  --weiss:#fbfaf5; --leise:#b9c6dc; --tinte:#14233b;
+  --gruen:#17a35a; --gruen-d:#0c7a40; --rot:#e0412f; --gelb:#ffc21a; --cyan:#35dcff;
+  --wiese:#8cc46a;
+  --din:"DIN Alternate","Bahnschrift","DIN 1451 Std","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; min-height:100dvh; color:var(--weiss);
+  background:var(--blau) radial-gradient(130% 70% at 50% 0%, var(--oben) 0%, var(--blau) 52%, var(--tief) 100%) no-repeat;
+  font-family:var(--din); font-size:17px; line-height:1.4;
+  display:flex; justify-content:center;
+  padding:max(12px,env(safe-area-inset-top)) 12px calc(26px + env(safe-area-inset-bottom));
+}
+main{width:100%; max-width:560px; position:relative; z-index:1}
+body.nacht{--blau:#0a1836; --tief:#03081a; --oben:#12285a; --leise:#a8b5d2}
+@media (min-width:720px){
+body.nacht::before{content:""; position:fixed; inset:0; pointer-events:none; opacity:.8; background-image:
+  radial-gradient(1.4px 1.4px at 2.5% 9%,#fff 50%,#0000 52%),radial-gradient(1px 1px at 4.5% 31%,#fff 50%,#0000 52%),
+  radial-gradient(1.2px 1.2px at 1.5% 52%,#fff 50%,#0000 52%),radial-gradient(1px 1px at 5% 71%,#fff 50%,#0000 52%),
+  radial-gradient(1.4px 1.4px at 3% 90%,#fff 50%,#0000 52%),radial-gradient(1px 1px at 96% 6%,#fff 50%,#0000 52%),
+  radial-gradient(1.3px 1.3px at 98% 24%,#fff 50%,#0000 52%),radial-gradient(1px 1px at 95.5% 45%,#fff 50%,#0000 52%),
+  radial-gradient(1.5px 1.5px at 97.5% 66%,#fff 50%,#0000 52%),radial-gradient(1px 1px at 96% 86%,#fff 50%,#0000 52%)}
+}
+.nacht .platte{box-shadow:0 0 0 3px #cdd5ea, 0 16px 34px rgba(0,0,0,.75)}
+.nacht .wolken{display:none}
+.nl{opacity:0; transition:opacity 1.8s; pointer-events:none}
+.nacht .nl{opacity:1}
+.nachtfilm{fill:#06102f}
+.nacht .nl.nachtfilm{opacity:.66}
+.fenster{fill:#ffdc82}
+.lampe{fill:#fff4bd}
+.schluss{fill:#ff5340}
+.t-huegel{fill:#69a852; stroke:#4b893b; stroke-width:1.5; transition:fill 1.8s, stroke 1.8s}
+.t-stein{fill:#cfc8b5; stroke:#14233b; stroke-width:1.3; stroke-linejoin:round; transition:fill 1.8s}
+.nacht .t-huegel{fill:#2a4a3d; stroke:#1b352b} .nacht .t-stein{fill:#6b7286} .nacht .tun .halm{stroke:#2f5a40}
+.gluh{fill:#e6ff9c; opacity:0}
+.nacht .gluh{animation:gluh 2.6s ease-in-out infinite}
+@keyframes gluh{0%,100%{opacity:.1}50%{opacity:1}}
+.nacht .rauch{opacity:.6}
+@media (min-width:720px){ main{max-width:940px} }
+button{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2.5px solid var(--gelb); outline-offset:2px}
+
+.kopf{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px}
+h1{margin:0; font-size:23px; line-height:1.1; font-weight:700; letter-spacing:.04em; display:flex; align-items:center; gap:5px; white-space:nowrap;
+  border:2.5px solid var(--weiss); border-radius:9px; padding:5px 11px 4px 7px; box-shadow:0 3px 0 rgba(2,10,28,.35)}
+h1 svg{flex:none; width:19px; height:19px}
+.modi{display:flex; border:1.5px solid var(--linie); border-radius:999px; padding:2px}
+.modi button{background:none; border:0; border-radius:999px; padding:7px 9px; font-size:14px; color:var(--leise); cursor:pointer; white-space:nowrap}
+.modi button[aria-selected="true"]{background:var(--weiss); color:var(--blau); font-weight:700}
+
+.stufen{display:flex; gap:8px; margin-bottom:10px}
+.stufen button{flex:1; background:none; border:1.5px solid var(--linie); border-radius:999px; padding:8px 6px; font-size:15px; color:var(--leise); cursor:pointer}
+.stufen button[aria-pressed="true"]{border-color:var(--weiss); color:var(--weiss); font-weight:700}
+
+.info{display:flex; justify-content:space-between; gap:10px; font-size:15px; color:var(--leise); margin:0 2px 8px}
+.info .takt{font-variant-numeric:tabular-nums; white-space:nowrap}
+
+.buehne{display:flex; justify-content:center}
+.buehne.hoch{margin:0 -7px}
+.platte{position:relative; flex:none; margin:3px 0; border-radius:13px; overflow:hidden; background:var(--wiese);
+  box-shadow:0 0 0 3px var(--weiss), 0 16px 30px rgba(2,10,28,.55)}
+.platte.ruck{animation:ruck .34s linear}
+.wolken{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.wolken i{position:absolute; left:0; border-radius:50%; background:rgba(6,28,40,.13); filter:blur(9px); will-change:transform}
+.wolken i:nth-child(1){top:12%; width:52%; height:20%; animation:zieh 64s linear -18s infinite}
+.wolken i:nth-child(2){top:58%; width:38%; height:15%; animation:zieh 92s linear -55s infinite}
+@keyframes zieh{from{transform:translate(-130%,-10%)}to{transform:translate(330%,30%)}}
+@keyframes ruck{20%{transform:translate(-5px,2px)}45%{transform:translate(4px,-2px)}70%{transform:translate(-3px,1px)}}
+#board{display:block; width:100%; height:100%; touch-action:manipulation; -webkit-user-select:none; user-select:none}
+
+/* Landschaft und Gleise */
+.fleck{opacity:.5}
+.halm{stroke:#5fa04a; stroke-width:1.1; stroke-linecap:round; opacity:.7}
+.rand{fill:none; stroke:#143016; stroke-width:16.5; stroke-linecap:round; opacity:.3}
+.schotter-u{fill:none; stroke:#7f7767; stroke-width:17.4; stroke-linecap:round}
+.ufer{fill:none; stroke:#6ba651; stroke-width:21; stroke-linecap:round; stroke-linejoin:round}
+.wasser{fill:none; stroke:#58abd6; stroke-width:15; stroke-linejoin:round}
+.wasser-h{fill:none; stroke:#86cdee; stroke-width:8; stroke-linejoin:round; opacity:.7}
+.welle{fill:none; stroke:#e4f6fd; stroke-width:1.2; stroke-linecap:round; stroke-dasharray:5 15; opacity:.9}
+.bruecke{fill:#d5cebb; stroke:#14233b; stroke-width:1.2}
+.gelaender{fill:none; stroke:#a39c88; stroke-width:1.7; stroke-linecap:round}
+.schotter{fill:none; stroke:#a79d8a; stroke-width:15.5; stroke-linecap:round}
+.schwelle{fill:none; stroke:#5a4634; stroke-width:11.5; stroke-dasharray:2.3 4.1}
+.schiene-u{fill:none; stroke:#2e3238; stroke-width:2.5; stroke-linecap:round}
+.schiene{fill:none; stroke:#e6e9ec; stroke-width:1.25; stroke-linecap:round}
+.sperre-u{stroke:#14233b; stroke-width:5.6; stroke-linecap:round}
+.sperre{stroke:var(--rot); stroke-width:3.1; stroke-linecap:round}
+.pfeil-u{fill:none; stroke:#14233b; stroke-width:6.6; stroke-linecap:round; stroke-linejoin:round}
+.pfeil{fill:none; stroke:var(--weiss); stroke-width:3.7; stroke-linecap:round; stroke-linejoin:round}
+.spitze{fill:var(--weiss); stroke:#14233b; stroke-width:1.5; stroke-linejoin:round; paint-order:stroke}
+.dreh{fill:var(--weiss); stroke:#14233b; stroke-width:1.5}
+.w .pfeil{stroke:var(--cyan)} .w .spitze,.w .dreh{fill:var(--cyan)}
+.w .pfeil,.w .spitze{animation:puls 1.4s ease-in-out infinite}
+.kring{fill:none; stroke-width:2.2; display:none}
+.k0 .pfeil{stroke:#ff8a1f} .k0 .spitze,.k0 .dreh{fill:#ff8a1f} .k0 .kring{display:inline; stroke:#ff8a1f}
+.k1 .pfeil{stroke:#ff6fc0} .k1 .spitze,.k1 .dreh{fill:#ff6fc0} .k1 .kring{display:inline; stroke:#ff6fc0}
+.stell{transform-box:fill-box; transform-origin:center; animation:stell .22s ease-out}
+@keyframes stell{from{transform:scale(.78)}}
+.rauch{fill:#fff; opacity:.85; pointer-events:none; transform-box:fill-box; transform-origin:center; animation:rauch 1s ease-out forwards}
+@keyframes rauch{to{transform:translate(var(--dx),var(--dy)) scale(3.4); opacity:0}}
+.kupplung{stroke:#14233b; stroke-width:2.4; stroke-linecap:round}
+.steig{fill:#ddd6c4; stroke:#8c8572; stroke-width:1}
+.bake-u{stroke:#14233b; stroke-width:8.6; stroke-linecap:round}
+.bake-w{stroke:#fbfaf5; stroke-width:6; stroke-linecap:round}
+.bake-r{stroke:var(--rot); stroke-width:6; stroke-dasharray:3.4 3.4; stroke-dashoffset:1.7}
+@keyframes puls{50%{opacity:.55}}
+.griff{fill:transparent; cursor:pointer; outline:none}
+.griff:focus-visible{stroke:var(--gelb); stroke-width:2; stroke-dasharray:5 4}
+
+.schatten{fill:rgba(10,25,15,.3)}
+.um{stroke:#14233b; stroke-width:1.3}
+.zug{pointer-events:none}
+.zug.falsch{animation:blink .5s steps(2) 4}
+@keyframes blink{50%{opacity:.3}}
+#board text{font-family:var(--din); font-weight:700; text-anchor:middle; pointer-events:none}
+.marke{display:none}
+.bf.ok .marke.gut,.bf.falsch .marke.schlecht{display:inline; transform-box:fill-box; transform-origin:center; animation:plopp .3s ease-out}
+.bf.falsch .dach{animation:blink .5s steps(2) 4}
+@keyframes plopp{from{transform:scale(.2)}70%{transform:scale(1.2)}}
+.knall{fill:var(--gelb); stroke:var(--rot); stroke-width:2; stroke-linejoin:round; transform-box:fill-box; transform-origin:center; animation:knall .3s ease-out}
+@keyframes knall{from{transform:scale(.2); opacity:.3}}
+.konf{transform-box:fill-box; transform-origin:center; animation:konf .95s ease-out forwards}
+@keyframes konf{to{transform:translate(var(--dx),var(--dy)) rotate(220deg); opacity:0}}
+
+/* Pult */
+.pult{display:flex; gap:12px; align-items:flex-end; margin:14px auto 0; max-width:560px}
+.zaehler{display:flex; flex-direction:column; gap:3px; font-size:14px; color:var(--leise)}
+.klappen{display:flex; gap:3px}
+.klappen i{position:relative; font-style:normal; font-weight:700; font-size:27px; width:27px; height:40px; line-height:40px; text-align:center;
+  background:#141920; color:var(--weiss); border-radius:4px; box-shadow:inset 0 0 0 1px #313846, 0 2px 0 rgba(0,0,0,.35)}
+@keyframes klapp{from{transform:perspective(140px) rotateX(-86deg)}}
+.klappen i.neu{animation:klapp .3s ease-out}
+.klappen i::after{content:""; position:absolute; left:0; right:0; top:50%; height:1.5px; background:rgba(0,0,0,.7)}
+.rund{width:40px; height:40px; border-radius:50%; border:1.5px solid var(--linie); background:rgba(255,255,255,.08); color:var(--weiss);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; align-self:center}
+.rund:active{transform:rotate(-40deg)}
+.rund:disabled{opacity:.35; cursor:default; transform:none}
+.ab{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:12px; min-height:58px; border:0; border-radius:999px;
+  background:var(--gruen); color:#fff; font-size:23px; font-weight:700; letter-spacing:.03em; cursor:pointer;
+  box-shadow:0 5px 0 var(--gruen-d), 0 12px 18px rgba(2,10,28,.4); transition:transform .06s, box-shadow .06s}
+.ab .ring{flex:none; width:22px; height:22px; border-radius:50%; border:4.5px solid #fff}
+.ab:not(:disabled):not(.laeuft) .ring{animation:bereit 2.4s ease-out infinite}
+@keyframes bereit{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+.ab.laeuft .ring{border-width:3px; background:conic-gradient(#fff calc(var(--p,0)*360deg), rgba(255,255,255,.24) 0)}
+.ab:active{transform:translateY(4px); box-shadow:0 1px 0 var(--gruen-d), 0 4px 8px rgba(2,10,28,.4)}
+.ab:disabled{background:#4a5f82; color:#aab8d0; box-shadow:0 5px 0 #33476a; cursor:default; transform:none}
+.ab:disabled .ring{border-color:#aab8d0}
+
+.meldung{margin:14px 2px 8px; min-height:1.4em}
+.lampen{display:flex; flex-wrap:wrap; gap:6px; min-height:12px; margin:0 2px}
+.lampen i{width:12px; height:12px; border-radius:50%; box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.lampen .A{background:#8795ad} .lampen .K{background:var(--rot)} .lampen .F{background:var(--gelb)} .lampen .G{background:#2fd17d}
+
+.karte{margin-top:16px; filter:drop-shadow(0 12px 14px rgba(2,10,28,.45))}
+.ergebnis{padding:16px 22px; border-radius:12px; background:var(--weiss); color:var(--tinte);
+  -webkit-mask:radial-gradient(circle 9px at 0 60px,#0000 97%,#000) left/51% 100% no-repeat, radial-gradient(circle 9px at 100% 60px,#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 9px at 0 60px,#0000 97%,#000) left/51% 100% no-repeat, radial-gradient(circle 9px at 100% 60px,#0000 97%,#000) right/51% 100% no-repeat}
+.ergebnis{position:relative}
+.ergebnis p{margin:0}
+.stempel{pointer-events:none; position:absolute; top:13px; right:20px; padding:3px 9px 2px; border:2.2px solid var(--rot); border-radius:6px; color:var(--rot);
+  font-size:14px; font-weight:700; letter-spacing:.05em; transform:rotate(-7deg); opacity:.86; animation:stempel .28s cubic-bezier(.2,1.6,.4,1) .35s backwards}
+@keyframes stempel{from{transform:rotate(-7deg) scale(1.9); opacity:0}}
+.ergebnis .gross{font-size:23px; font-weight:700; white-space:nowrap}
+.ergebnis .zeile{display:flex; gap:10px; margin-top:12px; padding-top:14px; border-top:2px dashed #cdc7b6}
+.ergebnis button{flex:1; padding:12px 10px; border-radius:999px; border:0; background:var(--blau); color:var(--weiss); cursor:pointer; font-size:17px; font-weight:700}
+.ergebnis .leise{color:#56657f; margin-top:10px; font-variant-numeric:tabular-nums}
+
+.hilfe{margin-top:20px; border-top:1.5px solid var(--linie); padding-top:12px; color:var(--leise)}
+.hilfe summary{cursor:pointer; color:var(--weiss); padding:4px 0}
+.hilfe ul{margin:8px 0 0; padding-left:1.1em}
+.hilfe li{margin:.4em 0; max-width:60ch}
+.hilfe b{color:var(--weiss); font-weight:700}
+.punkt{display:inline-block; width:.62em; height:.62em; border-radius:50%; margin-right:.2em}
+.spur-u{fill:none; stroke:#14233b; stroke-width:5.4; stroke-linecap:round; stroke-dasharray:.1 6.6; opacity:.8}
+.spur{fill:none; stroke-width:3.5; stroke-linecap:round; stroke-dasharray:.1 6.6}
+.qualm{fill:#4c5058; opacity:.8; animation-duration:1.5s}
+.blitz{fill:#fff; opacity:0; pointer-events:none; animation:blitz .3s ease-out}
+@keyframes blitz{from{opacity:.75}}
+.aufbau{animation:aufbau .95s cubic-bezier(.3,.7,.2,1) backwards}
+@keyframes aufbau{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.aufbau.quer{animation-name:aufbauq}
+@keyframes aufbauq{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.spaet{animation:ein .45s ease-out .65s backwards}
+@keyframes ein{from{opacity:0}}
+.toast{position:fixed; left:50%; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:5; transform:translate(-50%,14px) scale(.94); width:max-content; max-width:min(92vw,480px);
+  padding:10px 16px 8px; border-radius:12px; background:var(--weiss); color:var(--tinte); font-weight:700; font-size:17px; line-height:1.25; text-align:center;
+  box-shadow:0 0 0 2.5px #14233b, 0 12px 24px rgba(2,10,28,.5); opacity:0; pointer-events:none; transition:opacity .22s, transform .25s cubic-bezier(.2,1.5,.4,1)}
+.toast.zeig{opacity:1; transform:translate(-50%,0) scale(1)}
+.toast.rot{background:#e0412f; color:#fff} .toast.gruen{background:#17a35a; color:#fff}
+.stempel.gold{border-color:#b98500; color:#9a6d00; background:rgba(255,194,26,.2)}
+body.daemmer{--blau:#2a2f63; --tief:#121a40; --oben:#a8536a; --leise:#cdc6dd}
+.daemmer .nl{opacity:.8}
+.daemmer .nachtfilm{fill:#d2603a}
+.daemmer .nl.nachtfilm{opacity:.28}
+.daemmer .t-huegel{fill:#93a457; stroke:#6c8743} .daemmer .tun .halm{stroke:#6c8743}
+.nacht .pfeil,.nacht .spitze{filter:drop-shadow(0 0 2.4px rgba(255,255,255,.85))}
+.nacht .w .pfeil,.nacht .w .spitze{filter:drop-shadow(0 0 2.8px #35dcff)}
+.nacht .k0 .pfeil,.nacht .k0 .spitze{filter:drop-shadow(0 0 2.8px #ff8a1f)}
+.nacht .k1 .pfeil,.nacht .k1 .spitze{filter:drop-shadow(0 0 2.8px #ff6fc0)}
+.lehre{margin:0 0 10px; padding:10px 12px 6px; border-radius:10px; background:rgba(255,255,255,.1); border:1.5px solid var(--linie); font-size:15.5px}
+.lehre b{display:block; font-size:17px}
+.link{background:none; border:0; padding:4px 0; color:var(--leise); text-decoration:underline; cursor:pointer; font-size:15px}
+.info{align-items:center}
+.info .rechts{display:flex; align-items:center; gap:8px}
+.mini{flex:none; width:28px; height:28px; border-radius:50%; border:1.5px solid var(--linie); background:none; color:var(--weiss); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer}
+.mini[aria-pressed="true"]{background:var(--weiss); color:var(--blau)}
+.zoomer{width:100%; height:100%; overflow:hidden}
+.platte.gross .zoomer{overflow:auto; -webkit-overflow-scrolling:touch}
+.platte.gross #board{width:175%; height:auto}
+.platte.gross .wolken{display:none}
+.werkzeug{display:flex; gap:8px; margin:12px auto 0; max-width:560px}
+.werkzeug button{flex:1; min-width:0; padding:8px 4px; border-radius:999px; border:1.5px solid var(--linie); background:rgba(255,255,255,.07); color:var(--weiss); font-size:14.5px; cursor:pointer; white-space:nowrap}
+.werkzeug button:disabled{opacity:.4; cursor:default}
+.lampen .T{background:#4aa3ff}
+.fest .dreh{fill:#2fd17d} .fest .pfeil-u,.fest .spitze{stroke:#0c6b39}
+.eintrag{margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.eintrag p{flex:1 1 100%}
+.eintrag form{display:flex; gap:8px; flex:1 1 100%; min-width:0; max-width:100%}
+.eintrag input{flex:1 1 0; width:0; min-width:0; font:inherit; padding:10px 14px; border-radius:999px; border:1.5px solid #b9b4a4; background:#fff; color:var(--tinte)}
+.eintrag form button{flex:none; padding-left:18px; padding-right:18px}
+.ergebnis .eintrag .link{flex:none; background:none; color:#56657f; font-weight:400; font-size:15px; padding:6px 4px}
+.eintrag .klein{font-size:13px; color:#56657f}
+.eintrag .fehler{color:#b3261e}
+.tafel{border:0; border-radius:14px; padding:0; width:min(92vw,460px); max-height:86dvh; background:var(--blau); color:var(--weiss);
+  box-shadow:0 0 0 3px var(--weiss), 0 24px 50px rgba(0,0,0,.6); font-family:var(--din); font-size:16.5px}
+.tafel::backdrop{background:rgba(3,10,26,.62)}
+.tkopf{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 14px 0 16px}
+.tafel h2{font-size:21px; margin:0 0 10px} .tkopf h2{margin:0}
+.tafel h3{font-size:15px; margin:18px 0 8px; font-weight:400; color:var(--leise)}
+.tafel .inhalt{padding:14px 16px 18px}
+.tafel p{margin:8px 0 0} .tafel .leise{color:var(--leise)}
+.zu{flex:none; width:34px; height:34px; border-radius:50%; border:1.5px solid var(--linie); background:none; color:var(--weiss); font-size:22px; line-height:1; cursor:pointer}
+.rangliste{list-style:none; margin:0; padding:0; font-variant-numeric:tabular-nums}
+.rangliste li{display:grid; grid-template-columns:2.2em 1fr auto; gap:8px; padding:7px 10px; border-radius:8px}
+.rangliste li:nth-child(odd){background:rgba(255,255,255,.07)}
+.rangliste .name{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rangliste li.ich{background:var(--weiss); color:var(--blau); font-weight:700}
+.rangliste li.punkte{display:block; text-align:center; background:none; padding:0}
+.platz{font-weight:700}
+.kacheln{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.kacheln div{background:rgba(255,255,255,.08); border-radius:10px; padding:9px 4px 7px; text-align:center}
+.kacheln b{display:block; font-size:25px; line-height:1.1} .kacheln span{font-size:12.5px; color:var(--leise); line-height:1.2; display:block}
+.balken .reihe{display:grid; grid-template-columns:1.6em 1fr 1.8em; gap:8px; align-items:center; margin:4px 0; font-variant-numeric:tabular-nums}
+.spur{display:block; height:12px}
+.spur i{display:block; height:100%; background:#8fc0ff; border-radius:0 4px 4px 0}
+.bw{text-align:right}
+.atag{display:flex; justify-content:space-between; gap:10px; width:100%; text-align:left; padding:11px 12px; margin:8px 0 0; border-radius:10px;
+  border:1.5px solid var(--linie); background:rgba(255,255,255,.07); color:var(--weiss); cursor:pointer; font-size:16px}
+@media (max-width:379px){
+  h1{font-size:20px; padding:4px 9px 3px 6px} h1 svg{width:16px; height:16px}
+  .modi button{padding:6px 7px; font-size:13px}
+  .pult{gap:9px} .ab{font-size:20px; gap:8px} .klappen i{width:24px}
+  .werkzeug{gap:6px} .werkzeug button{font-size:13.5px}
+  .info{font-size:14px}
+}
+@media (max-width:339px){
+  h1 svg{display:none} h1{padding-left:9px}
+  .modi button{padding:6px 6px; font-size:12.5px}
+  .ab .ring{display:none}
+}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){ .aufbau,.spaet,.ab .ring,.blitz{animation:none!important} .nacht .gluh{animation:none; opacity:.8} .wolken{display:none} .platte.ruck,.w .pfeil,.w .spitze,.knall,.konf,.stell,.klappen i.neu,.stempel{animation:none} .konf,.rauch{display:none} }
+</style>
+</head>
+<body>
+<main>
+  <header class="kopf">
+    <h1><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M8 21V4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" opacity=".4"/><path d="M8 21v-7c0-5 9-4 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="8" cy="14" r="3.4" fill="#ffc21a"/></svg>Stellwerk</h1>
+    <div class="modi" role="tablist" aria-label="Spielmodus">
+      <button role="tab" id="tabDaily" type="button">Heute</button>
+      <button role="tab" id="tabFree" type="button">Frei</button>
+      <button role="tab" id="tabArch" type="button">Archiv</button>
+    </div>
+  </header>
+
+  <div class="stufen" id="stufen" hidden>
+    <button type="button" data-tier="leicht">Leicht</button>
+    <button type="button" data-tier="mittel">Mittel</button>
+    <button type="button" data-tier="schwer">Schwer</button>
+  </div>
+
+  <div class="lehre" id="lehre" hidden>
+    <b id="lTitel"></b><span id="lText"></span>
+    <button id="lSkip" class="link" type="button">Lernpläne überspringen</button>
+  </div>
+  <div class="info"><span id="plan"></span>
+    <span class="rechts"><span class="takt" id="takt"></span>
+      <button id="lupe" class="mini" type="button" aria-pressed="false" aria-label="Lupe: Gleisplan vergrößern">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </button></span></div>
+  <div class="buehne" id="buehne"><div class="platte" id="platte">
+    <div class="zoomer" id="zoomer"><svg id="board" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Gleisplan"></svg></div>
+    <div class="wolken" aria-hidden="true"><i></i><i></i></div>
+  </div></div>
+
+  <section class="pult">
+    <div class="zaehler"><span>Fahrten</span><span class="klappen" id="klappen"></span></div>
+    <div class="zaehler"><span>Neustart</span>
+      <button id="neustart" class="rund" type="button" aria-label="Neustart: Weichen und Züge zurück auf Anfang">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V9h4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button></div>
+    <button id="ab" class="ab" type="button"><span class="ring" aria-hidden="true"></span><span id="abText">Abfahrt</span></button>
+  </section>
+  <div class="werkzeug">
+    <button id="zurueck" type="button">Zurück</button>
+    <button id="tipp" type="button">Tipp</button>
+    <button id="ton" type="button" aria-pressed="true">Ton an</button>
+    <button id="rang" type="button">Rangliste</button>
+  </div>
+
+  <p id="meldung" class="meldung" role="status"></p>
+  <div id="lampen" class="lampen" aria-hidden="true"></div>
+
+  <div id="ergebnis" class="karte" hidden><section class="ergebnis">
+    <p class="gross" id="ergTitel"></p>
+    <span class="stempel" id="stempel"></span>
+    <div class="zeile">
+      <button id="teilen" type="button">Ergebnis teilen</button>
+      <button id="neu" type="button">Neuer Plan</button>
+    </div>
+    <div id="eintrag" class="eintrag" hidden></div>
+    <p class="leise" id="countdown"></p>
+  </section></div>
+
+  <details class="hilfe" id="hilfe">
+    <summary>So geht's</summary>
+    <ul>
+      <li>Jeder Zug muss in den Bahnhof mit seiner Farbe und seinem Buchstaben.</li>
+      <li>Tippe auf eine <b><span class="punkt" style="background:var(--weiss)"></span>Weiche</b>, um sie umzustellen. Der Pfeil zeigt, wohin sie führt, der rote Balken sperrt den anderen Weg.</li>
+      <li>Nach „Abfahrt“ rollen alle Züge gleichzeitig los, ein Feld pro Takt. Wer weiter hinten steht, kommt später.</li>
+      <li>Kommen zwei Züge im selben Takt am selben Punkt an, stoßen sie zusammen. Das gilt auch auf Kreuzungen.</li>
+      <li>An einer rot-weißen <b>Baustelle</b> ist Schluss. Kein Zug darf dort hineinfahren.</li>
+      <li>Eine <b><span class="punkt" style="background:var(--cyan)"></span>Wechselweiche</b> springt nach jedem Zug um. Du stellst nur ihre Anfangslage.</li>
+      <li><b><span class="punkt" style="background:#ff8a1f"></span><span class="punkt" style="background:#ff6fc0"></span>Gekoppelte Weichen</b> mit gleicher Farbe stellen sich immer gemeinsam um.</li>
+      <li><b>Neustart</b> stellt alle Weichen auf den Anfang zurück. Die gezählten Fahrten bleiben.</li>
+      <li>Je weniger Fahrten, desto besser. Montag und Dienstag sind leicht, das Wochenende ist schwer.</li>
+      <li>Nach einer missglückten Fahrt zeigen gepunktete Linien, wo jeder Zug gefahren ist. Während der Fahrt macht der Abfahrt-Knopf die Züge schneller.</li>
+      <li><b>Zurück</b> nimmt den letzten Tipper zurück. Ein <b>Tipp</b> stellt eine Weiche richtig und kostet eine Fahrt.</li>
+    </ul>
+    <p><button id="lernStart" class="link" type="button">Lernpläne noch einmal spielen</button></p>
+  </details>
+
+  <dialog id="tafel" class="tafel" aria-label="Rangliste und Statistik">
+    <div class="tkopf">
+      <div class="modi" role="tablist"><button role="tab" id="dRang" type="button">Rangliste</button><button role="tab" id="dStat" type="button">Statistik</button></div>
+      <button class="zu" type="button" aria-label="Schließen">×</button>
+    </div>
+    <div class="inhalt" id="dInhalt"></div>
+  </dialog>
+  <dialog id="archiv" class="tafel" aria-label="Archiv">
+    <div class="tkopf"><h2>Frühere Tagespläne</h2><button class="zu" type="button" aria-label="Schließen">×</button></div>
+    <div class="inhalt">
+      <p class="leise">Zum Nachspielen. Archivpläne zählen nicht für Serie und Rangliste.</p>
+      <div id="aListe"></div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" aria-hidden="true"></div>
+  <noscript>Stellwerk braucht JavaScript.</noscript>
+</main>
+
+<script id="kern">
+//<core>
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+
+/* Sonnenauf- und -untergang für die Mitte Deutschlands (51,16° N, 10,45° O), als Zeitpunkte in ms.
+   Rechnet in Weltzeit, die Zeitzone des Geräts spielt keine Rolle. */
+function sonne(ms){
+  const rad=Math.PI/180,lw=-10.45*rad,phi=51.16*rad,d=ms/864e5-.5+2440588-2451545;
+  const n=Math.round(d-.0009-lw/(2*Math.PI)),ds=.0009+lw/(2*Math.PI)+n;
+  const M=rad*(357.5291+.98560028*ds),C=rad*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M)),L=M+C+rad*102.9372+Math.PI;
+  const dec=Math.asin(Math.sin(L)*Math.sin(rad*23.4397)),kor=.0053*Math.sin(M)-.0069*Math.sin(2*L);
+  const w=Math.acos((Math.sin(-.833*rad)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)));
+  const mittag=2451545+ds+kor,unter=2451545+.0009+(w+lw)/(2*Math.PI)+n+kor,zuMs=j=>(j+.5-2440588)*864e5;
+  return{auf:zuMs(mittag-(unter-mittag)),unter:zuMs(unter)};
+}
+function istNacht(ms){const z=sonne(ms);return ms<z.auf||ms>=z.unter;}
+
+/* prodMin: Produkt der Wege, die jeder Zug für sich allein zum Ziel hätte. multiMin: Züge mit mindestens zwei solchen Wegen. */
+const TIERS={
+  leicht:{H:5,W:7,N:3,sameEntry:.2, share:2.5,wMin:0,wMax:1,wExtra:0,decoys:[7,9],  swMin:7, swMax:11,relMin:4,cross:1,dead:1,couple:0,coupleMin:0,prodMin:4, multiMin:2,cap:1},
+  mittel:{H:5,W:8,N:4,sameEntry:.35,share:3,  wMin:1,wMax:2,wExtra:1,decoys:[9,12], swMin:10,swMax:15,relMin:6,cross:2,dead:2,couple:1,coupleMin:0,prodMin:16,multiMin:3,cap:60},
+  schwer:{H:6,W:9,N:5,sameEntry:.45,share:3,  wMin:1,wMax:3,wExtra:1,decoys:[12,16],swMin:13,swMax:19,relMin:8,cross:3,dead:2,couple:2,coupleMin:1,prodMin:48,multiMin:4,cap:120}
+};
+
+/* Ein Lauf: alle Züge ein Feld pro Takt. state[k] = Lage der Weiche k (Index in out), -1 = noch offen (nur für den Löser). */
+function simulate(P,state){
+  const H=P.H,W=P.W,n=P.trains.length,st=state.slice();
+  const col=[],row=[],prev=[],moved=[],done=[],paths=[],flips=[];
+  for(let i=0;i<n;i++){const t=P.trains[i];col.push(-t.delay);row.push(t.entry);prev.push(t.entry);moved.push(false);done.push(false);paths.push([[-t.delay,t.entry]]);}
+  const maxT=P.L+W-1;let crash=null,ticks=maxT;
+  for(let t=1;t<=maxT&&!crash;t++){
+    for(let i=0;i<n;i++){
+      moved[i]=false;
+      if(done[i])continue;
+      prev[i]=row[i];
+      if(col[i]>=0){
+        const o=P.out[col[i]][row[i]];
+        if(o.length===2){
+          const k=P.swMap[col[i]*H+row[i]];
+          if(st[k]<0)return{need:k};
+          row[i]=o[st[k]];
+          if(P.sw[k].type==='W'){st[k]^=1;flips.push({tick:t,k:k});}
+        }else row[i]=o[0];
+        moved[i]=true;
+      }
+      col[i]++;
+      paths[i].push([col[i],row[i]]);
+      if(col[i]===W-1)done[i]=true;
+    }
+    for(let i=0;i<n&&!crash;i++)for(let j=i+1;j<n;j++){          // Kreuzung, einen halben Takt früher
+      if(moved[i]&&moved[j]&&col[i]===col[j]&&prev[i]!==row[i]&&prev[i]===row[j]&&prev[j]===row[i]){
+        crash={kind:'x',tick:t,col:col[i]-.5,row:(row[i]+row[j])/2,a:i,b:j};ticks=t-.5;break;}
+    }
+    for(let i=0;i<n&&!crash;i++)for(let j=i+1;j<n;j++){
+      if(col[i]>=0&&col[i]===col[j]&&row[i]===row[j]){crash={kind:'n',tick:t,col:col[i],row:row[i],a:i,b:j};ticks=t;break;}
+    }
+    for(let i=0;i<n&&!crash;i++){                                   // Baustelle
+      if(!done[i]&&col[i]>=0&&P.out[col[i]][row[i]].length===0){crash={kind:'d',tick:t,col:col[i],row:row[i],a:i,b:-1};ticks=t;}
+    }
+  }
+  const wrong=[];
+  if(!crash)for(let i=0;i<n;i++)if(row[i]!==P.trains[i].station)wrong.push(i);
+  return{ok:!crash&&!wrong.length,crash:crash,wrong:wrong,paths:paths,flips:flips,ticks:ticks,end:row};
+}
+
+/* Alle Lösungen: Weichen werden erst festgelegt, wenn ein Zug sie erreicht. */
+function solveAll(P,cap){
+  const S=P.sw.length,sols=[];let over=false;
+  const stack=[new Array(S).fill(-1)];
+  while(stack.length){
+    const st=stack.pop(),res=simulate(P,st);
+    if(res.need!==undefined){
+      const k=res.need;
+      for(let v=0;v<2;v++){const s2=st.slice();s2[k]=v;if(P.cp&&P.cp[k]>=0)s2[P.cp[k]]=v^P.par[k];stack.push(s2);}
+    }else if(res.ok){
+      if(sols.length>=cap){over=true;break;}
+      sols.push({state:st,res:res});
+    }
+  }
+  return{sols:sols,over:over};
+}
+
+function soloRoutes(P){
+  return P.trains.map(t=>{
+    const memo={};
+    const f=(c,r)=>{
+      if(c===P.W-1)return r===t.station?1:0;
+      const key=c*P.H+r;if(memo[key]!==undefined)return memo[key];
+      let s=0;for(const r2 of P.out[c][r])s+=f(c+1,r2);
+      return memo[key]=s;
+    };
+    return f(0,t.entry);
+  });
+}
+
+function tryBuild(rnd,T){
+  const H=T.H,W=T.W,N=T.N;
+  const ri=n=>Math.floor(rnd()*n);
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+  const rows=()=>shuffle(Array.from({length:H},(_,i)=>i));
+  const out=[],inn=[],exists=[],occ=[];
+  for(let c=0;c<W;c++){out.push([]);inn.push([]);exists.push([]);occ.push([]);
+    for(let r=0;r<H;r++){out[c].push([]);inn[c].push(0);exists[c].push(false);occ[c].push([]);}}
+  const dead={};let nCross=0,nDead=0;
+  const hasEdge=(c,r,r2)=>out[c][r].indexOf(r2)>=0;
+  const crosses=(c,r,r2)=>r2!==r&&hasEdge(c,r2,r);
+  const canAdd=(c,r,r2)=>{
+    if(r2<0||r2>=H||Math.abs(r2-r)>1)return false;
+    if(hasEdge(c,r,r2))return false;
+    if(out[c][r].length>=2)return false;
+    if(inn[c+1][r2]>=2)return false;
+    if(dead[(c+1)*H+r2])return false;
+    if(crosses(c,r,r2)&&nCross>=T.cross)return false;
+    if(out[c][r].length===1&&inn[c][r]>=2)return false;            // nicht zusammen- und auseinanderführen im selben Feld
+    if(inn[c+1][r2]===1&&out[c+1][r2].length>=2)return false;
+    return true;
+  };
+  const addEdge=(c,r,r2)=>{if(crosses(c,r,r2))nCross++;out[c][r].push(r2);inn[c+1][r2]++;exists[c][r]=true;exists[c+1][r2]=true;};
+
+  // Züge
+  const entry=rows().slice(0,N),station=rows().slice(0,N);
+  let delay=new Array(N).fill(0);
+  do{for(let i=0;i<N;i++)delay[i]=ri(3);const mn=Math.min.apply(null,delay);delay=delay.map(d=>d-mn);}
+  while(new Set(delay).size<2);
+  if(rnd()<T.sameEntry){
+    const i=ri(N),js=[];
+    for(let j=0;j<N;j++)if(j!==i&&delay[j]!==delay[i])js.push(j);
+    if(js.length)entry[js[ri(js.length)]]=entry[i];
+  }
+
+  // Lösungswege einpflanzen
+  const paths=new Array(N);
+  const order=shuffle(Array.from({length:N},(_,i)=>i));
+  for(const i of order){
+    const d=delay[i];let r=entry[i];
+    if(occ[0][r].indexOf(d)>=0)return null;
+    occ[0][r].push(d);exists[0][r]=true;
+    const path=[r];
+    for(let c=0;c<W-1;c++){
+      const cands=[];let tot=0;
+      for(let r2=r-1;r2<=r+1;r2++){
+        if(r2<0||r2>=H)continue;
+        if(Math.abs(station[i]-r2)>W-2-c)continue;
+        if(occ[c+1][r2].indexOf(d)>=0)continue;
+        const ex=hasEdge(c,r,r2);
+        if(!ex&&!canAdd(c,r,r2))continue;
+        let w=r2===r?1.8:1;
+        if(occ[c+1][r2].length)w*=T.share;
+        cands.push([r2,w,ex]);tot+=w;
+      }
+      if(!cands.length)return null;
+      let x=rnd()*tot,pick=cands[cands.length-1];
+      for(const cd of cands){x-=cd[1];if(x<0){pick=cd;break;}}
+      if(!pick[2])addEdge(c,r,pick[0]);
+      r=pick[0];path.push(r);occ[c+1][r].push(d);
+    }
+    paths[i]=path;
+  }
+
+  // Wo sich eingepflanzte Wege trennen, steht eine Wechselweiche
+  const forced={};let nForced=0;
+  for(let c=0;c<W-1;c++)for(let r=0;r<H;r++){
+    if(out[c][r].length===2){
+      const seq=[];
+      for(let i=0;i<N;i++)if(paths[i][c]===r)seq.push([delay[i],paths[i][c+1]]);
+      seq.sort((a,b)=>a[0]-b[0]);
+      for(let k=1;k<seq.length;k++)if(seq[k][1]===seq[k-1][1])return null;
+      forced[c*H+r]=1;nForced++;
+    }
+  }
+  if(nForced<T.wMin||nForced>T.wMax)return null;
+
+  // Abzweige: führen woanders wieder aufs Netz oder enden an einer Baustelle
+  const nDec=T.decoys[0]+ri(T.decoys[1]-T.decoys[0]+1);
+  let made=0,guard=0;
+  while(made<nDec&&guard++<160){
+    const cands=[];
+    for(let c=0;c<W-1;c++)for(let r=0;r<H;r++)if(exists[c][r]&&out[c][r].length===1&&inn[c][r]<=1)cands.push([c,r]);
+    if(!cands.length)break;
+    const cr=cands[ri(cands.length)],c=cr[0],r=cr[1];
+    const dirs=shuffle([r-1,r,r+1]).filter(r2=>canAdd(c,r,r2)&&(c+1<W-1||exists[c+1][r2]));
+    if(!dirs.length)continue;
+    const r2=dirs[0];
+    if(exists[c+1][r2]){addEdge(c,r,r2);made++;continue;}
+    const chain=[[c,r,r2]];let cc=c+1,rr=r2,ok=false,end=false;
+    while(cc<W-1){
+      if(nDead<T.dead&&rnd()<.16){end=true;break;}
+      const opts=shuffle([rr-1,rr,rr+1]).filter(r3=>{
+        if(r3<0||r3>=H)return false;
+        if(r3!==rr&&hasEdge(cc,r3,rr))return false;
+        if(exists[cc+1][r3]){
+          if(dead[(cc+1)*H+r3])return false;
+          if(inn[cc+1][r3]>=2)return false;
+          if(inn[cc+1][r3]===1&&out[cc+1][r3].length>=2)return false;
+          return true;
+        }
+        return cc+1<W-1;
+      });
+      if(!opts.length){if(nDead<T.dead)end=true;break;}
+      let pick=opts.find(r3=>exists[cc+1][r3]);
+      if(pick===undefined||rnd()<.35)pick=opts[0];
+      chain.push([cc,rr,pick]);
+      if(exists[cc+1][pick]){ok=true;break;}
+      cc++;rr=pick;
+    }
+    if(ok||end){
+      for(const e of chain)addEdge(e[0],e[1],e[2]);
+      if(end){dead[cc*H+rr]=1;nDead++;}
+      made++;
+    }
+  }
+
+  // Weichenliste
+  const sw=[],swMap={};
+  for(let c=0;c<W-1;c++)for(let r=0;r<H;r++)if(out[c][r].length===2){
+    out[c][r].sort((a,b)=>a-b);
+    const key=c*H+r;swMap[key]=sw.length;
+    sw.push({c:c,r:r,type:forced[key]?'W':'S',pass:occ[c][r].length});
+  }
+  const S=sw.length;
+  if(S<T.swMin||S>T.swMax)return null;
+  let extra=T.wExtra;
+  for(const k of shuffle(sw.map((_,i)=>i))){
+    if(extra<=0)break;
+    if(sw[k].type==='S'&&sw[k].pass<=1&&rnd()<.8){sw[k].type='W';extra--;}
+  }
+
+  const L=Math.max.apply(null,delay);
+  const srt=station.slice().sort((a,b)=>a-b);
+  const trains=[];
+  for(let i=0;i<N;i++)trains.push({entry:entry[i],station:station[i],delay:delay[i],id:srt.indexOf(station[i])});
+  trains.sort((a,b)=>a.id-b.id);
+  const deadList=[];
+  for(let c=1;c<W-1;c++)for(let r=0;r<H;r++)if(dead[c*H+r])deadList.push([c,r]);
+  const P={H:H,W:W,L:L,out:out,sw:sw,swMap:swMap,trains:trains,dead:deadList,cp:null,par:null,grp:null};
+
+  // Anspruch: genug Züge haben für sich allein mehrere Wege
+  const solo=soloRoutes(P);let prod=1,multi=0;
+  for(const x of solo){prod*=x;if(x>=2)multi++;}
+  if(prod<T.prodMin||multi<T.multiMin)return null;
+
+  // Lösungen ohne Kopplung
+  const A=solveAll(P,T.cap);
+  if(A.over||!A.sols.length)return null;
+  if(T.coupleMin>0&&A.sols.length<2)return null;
+  let target=A.sols[0],bestRel=-1;
+  for(const s of A.sols){let n=0;for(const v of s.state)if(v>=0)n++;if(n>bestRel){bestRel=n;target=s;}}
+
+  // Kopplungen so wählen, dass nur die Ziellösung übrig bleibt
+  let others=A.sols.filter(s=>s!==target);
+  const cp=new Array(S).fill(-1),par=new Array(S).fill(0),grp=new Array(S).fill(-1);
+  let nPairs=0;
+  while(others.length&&nPairs<T.couple){
+    let best=null;
+    for(let a=0;a<S;a++){
+      if(sw[a].type!=='S'||cp[a]>=0)continue;
+      for(let b=a+1;b<S;b++){
+        if(sw[b].type!=='S'||cp[b]>=0)continue;
+        const ta=target.state[a],tb=target.state[b];
+        if(ta<0&&tb<0)continue;
+        const ps=(ta>=0&&tb>=0)?[ta^tb]:[0,1];
+        for(const p of ps){
+          let kill=0;
+          for(const s of others){const x=s.state[a],y=s.state[b];if(x>=0&&y>=0&&(x^y)!==p)kill++;}
+          const score=kill*4+((ta>=0&&tb>=0)?1:0)+rnd()*.5;
+          if(kill>0&&(!best||score>best.score))best={a:a,b:b,p:p,score:score};
+        }
+      }
+    }
+    if(!best)break;
+    const ba=best.a,bb=best.b,bp=best.p;
+    cp[ba]=bb;cp[bb]=ba;par[ba]=par[bb]=bp;grp[ba]=grp[bb]=nPairs++;
+    others=others.filter(s=>{const x=s.state[ba],y=s.state[bb];return!(x>=0&&y>=0&&(x^y)!==bp);});
+  }
+  if(others.length||nPairs<T.coupleMin)return null;
+  P.cp=cp;P.par=par;P.grp=grp;
+  if(solveAll(P,1).over)return null;                               // Gegenprobe mit Kopplung
+
+  const sol=target.state.slice();
+  for(let k=0;k<S;k++)if(sol[k]<0&&cp[k]>=0&&sol[cp[k]]>=0)sol[k]=sol[cp[k]]^par[k];
+  for(let k=0;k<S;k++)if(sol[k]<0)sol[k]=0;
+
+  const rel=new Array(S).fill(0);
+  for(const p of target.res.paths)for(let j=0;j<p.length-1;j++){
+    if(p[j][0]>=0){const k=swMap[p[j][0]*H+p[j][1]];if(k!==undefined)rel[k]++;}
+  }
+  const relIdx=[];let wUsed=0;
+  for(let k=0;k<S;k++){if(rel[k])relIdx.push(k);if(sw[k].type==='W'&&rel[k]>=2)wUsed++;}
+  if(relIdx.length<T.relMin||wUsed<T.wMin)return null;
+
+  // Ausgangsstellung: die Mehrzahl der wichtigen Weichen steht falsch
+  let init=null;
+  for(let tr=0;tr<8&&!init;tr++){
+    const s=sol.slice();
+    for(let k=0;k<S;k++)if(!rel[k]&&cp[k]<0&&rnd()<.5)s[k]^=1;
+    const idx=shuffle(relIdx.slice()),nf=Math.max(2,Math.ceil(idx.length*.6));
+    for(let q=0;q<idx.length&&q<nf;q++){const k=idx[q];s[k]^=1;if(cp[k]>=0)s[cp[k]]^=1;}
+    let diff=0;for(const k of relIdx)if(s[k]!==sol[k])diff++;
+    if(diff>=2&&!simulate(P,s).ok)init=s;
+  }
+  if(!init)return null;
+  P.init=init;P.sol=sol;P.rel=relIdx.length;P.pairs=nPairs;P.pre=A.sols.length;P.prod=prod;
+  return P;
+}
+
+function generate(seed,tierName){
+  const T=TIERS[tierName],rnd=mulberry32(seed>>>0);
+  for(let a=0;a<400000;a++){const P=tryBuild(rnd,T);if(P){P.tier=tierName;P.tries=a+1;return P;}}
+  return null;
+}
+//</core>
+</script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- Oberfläche ---------- */
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const el=(name,attrs,parent)=>{const e=document.createElementNS(NS,name);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const LANE=56,ALONG=50,PAD0=38,PAD1=46,GA=3.3,TICK=760,WAGEN=.52;
+const FARBEN=[{bg:'#e0412f',dk:'#a52a1b'},{bg:'#2f74e6',dk:'#1b4dab'},{bg:'#ffc21a',dk:'#c48d00'},{bg:'#9257d6',dk:'#6836a6'},{bg:'#f6f3e9',dk:'#b3ae9f'}];
+const TINTE='#14233b',HELL='#fbfaf5';
+const BUCHST='ABCDE';
+const WT=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const TAGESSTUFE=['schwer','leicht','leicht','mittel','mittel','mittel','schwer'];
+const EPOCHE=Date.UTC(2026,11,11);
+const KEY='stellwerk.v2';
+
+let store={};
+try{store=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){store={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+
+let G=null,freeG=null,RUN=0,VERT=true,swG=[],bfG=[],zugG=[],fxG=null,rauchG=null,spurG=null,KLAPP='';
+const RUHIG=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}};
+const fahrten=n=>n+(n===1?' Fahrt':' Fahrten');
+const nf=v=>(Math.round(v*10)/10).toString();
+const pp=q=>nf(q[0])+' '+nf(q[1]);
+
+/* Geometrie: c = Feld in Fahrtrichtung, r = Gleis quer dazu */
+const sm=f=>f*f*(3-2*f);
+function pt(c,r){const a=PAD0+(c+G.P.L)*ALONG,b=(r+.5)*LANE;return VERT?[b,G.len-a]:[a,b];}
+function ept(c,r,r2,f){return pt(c+f,r+(r2-r)*sm(f));}
+function tang(r,r2,f){const d=(r2-r)*6*f*(1-f);const x=VERT?d*LANE:ALONG,y=VERT?-ALONG:d*LANE,l=Math.hypot(x,y);return[x/l,y/l];}
+function bedD(c,r,r2){return r===r2?'M'+pp(pt(c,r))+'L'+pp(pt(c+1,r)):'M'+pp(pt(c,r))+'C'+pp(pt(c+1/3,r))+' '+pp(pt(c+2/3,r2))+' '+pp(pt(c+1,r2));}
+function railD(c,r,r2,f0,f1){
+  const n=r===r2?1:14;let a='',b='';
+  for(let j=0;j<=n;j++){
+    const f=f0+(f1-f0)*j/n,q=ept(c,r,r2,f),t=tang(r,r2,f),nx=-t[1]*GA,ny=t[0]*GA;
+    a+=(j?'L':'M')+nf(q[0]+nx)+' '+nf(q[1]+ny);b+=(j?'L':'M')+nf(q[0]-nx)+' '+nf(q[1]-ny);
+  }
+  return a+b;
+}
+
+const BF=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function berlin(ms){const o={};for(const q of BF.formatToParts(new Date(ms)))o[q.type]=+q.value;return o;}
+function tagInfo(y,m,d){
+  const u=Date.UTC(y,m-1,d),wd=new Date(u).getUTCDay(),p=n=>String(n).padStart(2,'0');
+  return{key:y+'-'+p(m)+'-'+p(d),no:Math.round((u-EPOCHE)/864e5)+1,wd:wd,label:WT[wd]+' '+d+'.'+m+'.'};
+}
+function heute(){const b=berlin(Date.now());return tagInfo(b.year,b.month,b.day);}   // Tageswechsel um Mitternacht deutscher Zeit
+function tagAusNr(no){const d=new Date(EPOCHE+(no-1)*864e5);return tagInfo(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());}
+
+/* ---------- Ton (erzeugt, keine Dateien) ---------- */
+let AC=null;
+function ac(){
+  if(store.ton===false)return null;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}catch(e){return null;}
+}
+function piep(f,d,o){
+  const a=ac();if(!a)return;o=o||{};
+  const t=a.currentTime+(o.at||0),os=a.createOscillator(),g=a.createGain();
+  os.type=o.typ||'sine';os.frequency.setValueAtTime(f,t);
+  if(o.zu)os.frequency.exponentialRampToValueAtTime(o.zu,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol||.15,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  os.connect(g);g.connect(a.destination);os.start(t);os.stop(t+d+.03);
+}
+function rausch(d,o){
+  const a=ac();if(!a)return;o=o||{};
+  const t=a.currentTime+(o.at||0),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);
+  for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=b;f.type=o.filt||'lowpass';f.frequency.value=o.f||1200;
+  g.gain.setValueAtTime(o.vol||.2,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);
+}
+const KLANG={
+  weiche(){rausch(.05,{f:2600,filt:'bandpass',vol:.4});piep(170,.07,{typ:'square',vol:.05});},
+  pfiff(){piep(1250,.3,{typ:'triangle',vol:.07});piep(1570,.32,{typ:'triangle',vol:.06,at:.02});},
+  takt(){rausch(.035,{f:900,vol:.14});rausch(.035,{f:900,vol:.11,at:.12});},
+  gong(){[523,659,784].forEach((f,i)=>{piep(f,1.1,{vol:.12,at:i*.28});piep(f*2,.7,{vol:.03,at:i*.28});});},
+  krach(){rausch(.5,{f:700,vol:.5});piep(90,.45,{typ:'sawtooth',vol:.12,zu:40});},
+  falsch(){piep(330,.22,{typ:'triangle',vol:.1});piep(247,.34,{typ:'triangle',vol:.1,at:.2});},
+  ding(i){piep(988*(1+(i||0)*.06),.42,{vol:.08});piep(1976,.3,{vol:.03,at:.03});},
+  tipp(){piep(880,.12,{vol:.08});piep(1175,.2,{vol:.08,at:.1});},
+  stempel(){rausch(.09,{f:300,vol:.5});}
+};
+
+/* ---------- Pläne laden: Erzeugen läuft im Hintergrund ---------- */
+const PLANV=2;                         // bei geändertem Generator erhöhen, dann verfällt der gemerkte Tagesplan
+let BUSY=false,WK=null,wkNr=0;
+const wkWarten={},planCache={};
+function erzeuge(seed,tier){
+  return new Promise(fertig=>{
+    const direkt=()=>setTimeout(()=>fertig(generate(seed,tier)),30);
+    try{
+      if(WK===null){
+        const src=document.getElementById('kern').textContent+'\nonmessage=function(e){postMessage({id:e.data.id,P:generate(e.data.seed,e.data.tier)});};';
+        WK=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+        WK.onmessage=e=>{const f=wkWarten[e.data.id];delete wkWarten[e.data.id];if(f)f(e.data.P);};
+        WK.onerror=()=>{WK=false;for(const k of Object.keys(wkWarten)){const f=wkWarten[k];delete wkWarten[k];f(null);}};
+      }
+      if(!WK)return direkt();
+      const id=++wkNr;wkWarten[id]=P=>P?fertig(P):direkt();
+      WK.postMessage({id:id,seed:seed,tier:tier});
+    }catch(e){WK=false;direkt();}
+  });
+}
+async function tagesplan(t){
+  const tier=TAGESSTUFE[t.wd],seed=hashStr('stellwerk2/'+t.key);
+  if(!planCache[t.key]){
+    const c=store.plan;
+    planCache[t.key]=c&&c.key===t.key&&c.v===PLANV&&c.P?c.P:await erzeuge(seed,tier);
+    if(t.key===heute().key){store.plan={key:t.key,v:PLANV,P:planCache[t.key]};save();}
+  }
+  return{P:planCache[t.key],tier:tier,seed:seed};
+}
+async function laden(fn){
+  if(BUSY)return;
+  BUSY=true;RUN++;$('#meldung').textContent='Gleisplan wird gelegt …';
+  try{await fn();}
+  catch(e){$('#meldung').textContent='Der Gleisplan ließ sich nicht laden. Bitte lade die Seite neu.';}
+  finally{BUSY=false;}
+}
+function neuesSpiel(o){
+  G=Object.assign({attempts:[],phase:'idle',last:null,hist:[],fest:[]},o);
+  if(!G.state)G.state=G.P.init.slice();
+  build();
+}
+const passt=(sv,P)=>sv&&Array.isArray(sv.state)&&sv.state.length===P.sw.length?sv:null;
+function ausStand(sv){return sv?{state:sv.state.slice(),attempts:sv.attempts.slice(),fest:(sv.fest||[]).slice(),phase:sv.solved?'solved':'idle'}:{};}
+function startDaily(){return laden(async()=>{
+  const t=heute(),od=store.daily;
+  if(od&&od.key&&od.key!==t.key){                 // gestriger Stand wandert ins Archiv
+    store.archiv=store.archiv||{};
+    store.archiv[od.key]={state:od.state,attempts:od.attempts,solved:od.solved,fest:od.fest||[]};
+    delete store.daily;save();
+  }
+  const r=await tagesplan(t);
+  neuesSpiel(Object.assign({mode:'daily',P:r.P,tier:r.tier,seed:r.seed,day:t},ausStand(passt(store.daily,r.P))));
+});}
+function startArchiv(no){return laden(async()=>{
+  const t=tagAusNr(no),r=await tagesplan(t);
+  neuesSpiel(Object.assign({mode:'archiv',P:r.P,tier:r.tier,seed:r.seed,day:t},ausStand(passt((store.archiv||{})[t.key],r.P))));
+});}
+function startFree(tier){return laden(async()=>{
+  const seed=1+Math.floor(Math.random()*2147483646),P=await erzeuge(seed,tier);
+  store.tier=tier;save();
+  neuesSpiel({mode:'free',P:P,tier:tier,seed:seed});freeG=G;
+});}
+
+/* ---------- Lernpläne: von Hand gebaut, je eine neue Regel ---------- */
+const LERN=[
+  {titel:'Weichen',
+   text:'Jeder Zug muss in den Bahnhof mit seinem Buchstaben. Tippe auf eine Weiche, um sie umzustellen, und gib dann Abfahrt.',
+   H:3,W:5,e:[[0,0,0],[1,0,0],[1,0,1],[2,0,0],[3,0,0],[0,2,2],[1,2,2],[1,2,1],[2,2,2],[3,2,1],[2,1,1],[3,1,1]],
+   z:[[0,0,0],[2,1,0]],init:[1,0]},
+  {titel:'Wechselweiche',
+   text:'Die türkise Wechselweiche springt nach jedem Zug um. Zug A fährt vorn, Zug B kommt dahinter. Stell die Anfangslage so, dass A in seinen Bahnhof fährt.',
+   H:3,W:5,e:[[0,1,1],[1,1,0],[1,1,2],[2,0,0],[3,0,0],[2,2,2],[3,2,2]],
+   z:[[1,0,0],[1,2,1]],w:[[1,1]],init:[1]},
+  {titel:'Kopplung, Kreuzung, Baustelle',
+   text:'Gleichfarbige Weichen sind gekoppelt und stellen sich gemeinsam um. Auf einer Kreuzung dürfen sich zwei Züge nicht treffen. An der rot-weißen Baustelle ist Schluss, Zug C muss vorher abbiegen.',
+   H:4,W:6,e:[[0,0,0],[1,0,0],[1,0,1],[0,1,1],[1,1,1],[1,1,0],[2,0,0],[3,0,0],[4,0,0],[2,1,1],[3,1,1],[4,1,1],[0,2,2],[1,2,2],[2,2,2],[2,2,3],[3,2,2],[4,2,2]],
+   z:[[1,0,1],[0,1,0],[2,2,0]],k:[[0,1]],tot:[[3,3]],init:[0,1,1]}
+];
+function lernplan(i){
+  const D=LERN[i],H=D.H,W=D.W,out=[];
+  for(let c=0;c<W;c++){out.push([]);for(let r=0;r<H;r++)out[c].push([]);}
+  for(const e of D.e)out[e[0]][e[1]].push(e[2]);
+  const sw=[],swMap={};
+  for(let c=0;c<W-1;c++)for(let r=0;r<H;r++)if(out[c][r].length===2){
+    out[c][r].sort((a,b)=>a-b);swMap[c*H+r]=sw.length;
+    sw.push({c:c,r:r,type:(D.w||[]).some(q=>q[0]===c&&q[1]===r)?'W':'S'});
+  }
+  const st=D.z.map(z=>z[1]).sort((a,b)=>a-b);
+  const trains=D.z.map(z=>({entry:z[0],station:z[1],delay:z[2],id:st.indexOf(z[1])})).sort((a,b)=>a.id-b.id);
+  const S=sw.length,cp=new Array(S).fill(-1),par=new Array(S).fill(0),grp=new Array(S).fill(-1);
+  (D.k||[]).forEach((q,n)=>{cp[q[0]]=q[1];cp[q[1]]=q[0];par[q[0]]=par[q[1]]=D.init[q[0]]^D.init[q[1]];grp[q[0]]=grp[q[1]]=n;});
+  const P={H:H,W:W,L:Math.max.apply(null,D.z.map(z=>z[2])),out:out,sw:sw,swMap:swMap,trains:trains,dead:D.tot||[],cp:cp,par:par,grp:grp,init:D.init.slice()};
+  const A=solveAll(P,1);
+  P.sol=A.sols.length?A.sols[0].state.map((v,k)=>v<0?D.init[k]:v):D.init.slice();
+  return P;
+}
+function startLern(i){
+  if(BUSY)return;
+  RUN++;neuesSpiel({mode:'lern',P:lernplan(i),tier:'Lernplan',seed:7001+i*977,lern:i});
+}
+function wichtig(P){                    // Weichen, über die in der Lösung ein Zug fährt, in Fahrtrichtung sortiert
+  if(P._w)return P._w;
+  const res=simulate(P,P.sol),set={};
+  for(const p of res.paths)for(let j=0;j<p.length-1;j++)if(p[j][0]>=0){const k=P.swMap[p[j][0]*P.H+p[j][1]];if(k!==undefined)set[k]=1;}
+  return P._w=Object.keys(set).map(Number).sort((a,b)=>P.sw[a].c-P.sw[b].c||P.sw[a].r-P.sw[b].r);
+}
+
+/* ---------- Zeichnen ---------- */
+function flussC(q){return-.5+.1*Math.sin(q*1.9+G.fl[0])+.045*Math.sin(q*4.3+G.fl[1]);}
+function landschaft(svg,vw,vh){
+  const P=G.P,rnd=mulberry32((G.seed^0x9e3779b9)>>>0),R=(a,b)=>a+rnd()*(b-a);
+  const defs=el('defs',{},svg),vg=el('radialGradient',{id:'vig',cx:'50%',cy:'45%',r:'78%'},defs);
+  el('stop',{offset:'52%','stop-color':'#0c2c14','stop-opacity':0},vg);el('stop',{offset:'100%','stop-color':'#0c2c14','stop-opacity':.34},vg);
+  const gl=el('radialGradient',{id:'glimm'},defs);
+  el('stop',{offset:'0%','stop-color':'#ffd978','stop-opacity':.6},gl);el('stop',{offset:'100%','stop-color':'#ffd978','stop-opacity':0},gl);
+  const kg=el('linearGradient',{id:'kegel'},defs);
+  el('stop',{offset:'0%','stop-color':'#fff3b8','stop-opacity':.75},kg);el('stop',{offset:'100%','stop-color':'#fff3b8','stop-opacity':0},kg);
+  el('rect',{x:0,y:0,width:vw,height:vh,fill:'#8cc46a'},svg);
+  for(let i=0;i<10;i++)el('ellipse',{cx:nf(R(0,vw)),cy:nf(R(0,vh)),rx:nf(R(26,64)),ry:nf(R(18,44)),fill:i%2?'#9bd078':'#7eb85d',class:'fleck'},svg);
+  let h='';
+  for(let i=0;i<Math.round(vw*vh/800);i++){const x=R(4,vw-4),y=R(4,vh-4);h+='M'+nf(x)+' '+nf(y)+'l'+nf(R(-1.5,1.5))+' -3.2';}
+  el('path',{d:h,class:'halm'},svg);
+  const bl=['#fffdf2','#ffe27a','#ffa9cc'];
+  for(let i=0;i<Math.round(vw*vh/9000);i++){
+    const x=R(8,vw-8),y=R(8,vh-8),f=bl[Math.floor(rnd()*3)],n=4+Math.floor(rnd()*4);
+    for(let j=0;j<n;j++)el('circle',{cx:nf(x+R(-7,7)),cy:nf(y+R(-6,6)),r:nf(R(.8,1.3)),fill:f},svg);
+  }
+
+  // Fluss quer über die Einfahrt
+  G.fl=[R(0,6.28),R(0,6.28)];
+  let fd='';
+  for(let i=0;i<=(P.H+.4)*10;i++){const q=i/10-.7;fd+=(i?'L':'M')+pp(pt(flussC(q),q));}
+  if(P.L>=1){el('path',{d:fd,class:'ufer'},svg);el('path',{d:fd,class:'wasser'},svg);el('path',{d:fd,class:'wasser-h'},svg);el('path',{d:fd,class:'welle'},svg);}
+
+  // belegte Felder
+  const used={},key=(c,r)=>c+'/'+r;
+  for(const t of P.trains){for(let c=-P.L-1;c<=0;c++)used[key(c,t.entry)]=1;used[key(P.W-1,t.station)]=1;}
+  for(let c=0;c<P.W-1;c++)for(let r=0;r<P.H;r++)if(P.out[c][r].length){used[key(c,r)]=1;for(const r2 of P.out[c][r])used[key(c+1,r2)]=1;}
+  const feld=[],teich=[],haus=[],baum=[],schaf=[];
+  for(let c=-P.L;c<P.W;c++)for(let r=0;r<P.H;r++){
+    if(used[key(c,r)])continue;
+    const z=rnd(),m=pt(c+R(-.08,.08)+(c===0?.14:c===-1?-.14:0),r+R(-.08,.08));
+    if(z<.42){const n=2+Math.floor(rnd()*3),nadel=rnd()<.35;for(let j=0;j<n;j++)baum.push([m[0]+R(-14,14),m[1]+R(-12,12),R(5,8.4),nadel,R(0,45)]);}
+    else if(z<.55)feld.push([m[0],m[1],R(-14,14),Math.floor(rnd()*3)]);
+    else if(z<.65)haus.push([m[0],m[1],R(-20,20),rnd(),rnd()]);
+    else if(z<.71)teich.push([m[0],m[1],R(-25,25)]);
+    else if(z<.79)schaf.push([m[0],m[1],3+Math.floor(rnd()*3)]);
+  }
+  const FF=[['#e2cd72','#c9b257','#cdb65b'],['#73b257','#5f9c47','#629f49'],['#b38a60','#96704b','#9c7650']];
+  for(const f of feld){
+    const g=el('g',{transform:'translate('+nf(f[0])+' '+nf(f[1])+') rotate('+nf(f[2])+')'},svg),F=FF[f[3]];
+    el('rect',{x:-15,y:-11.5,width:30,height:23,rx:3,fill:F[0],stroke:F[1],'stroke-width':1},g);
+    let d='';for(let y=-7.5;y<=7.5;y+=3.75)d+='M-12 '+y+'H12';
+    el('path',{d:d,stroke:F[2],'stroke-width':1.1,fill:'none'},g);
+  }
+  for(const t of teich){
+    const g=el('g',{transform:'translate('+nf(t[0])+' '+nf(t[1])+') rotate('+nf(t[2])+')'},svg);
+    el('ellipse',{rx:15.5,ry:11,fill:'#7fb65c'},g);
+    el('ellipse',{rx:14,ry:9.5,fill:'#5fb1da',stroke:'#4793ba','stroke-width':1.4},g);
+    el('ellipse',{cx:-1,cy:.5,rx:9,ry:5.4,fill:'#83cbec',opacity:.75},g);
+    el('path',{d:'M-7 -3q4 -2.6 8 0',stroke:'#d6f2fd','stroke-width':1.3,fill:'none','stroke-linecap':'round'},g);
+    el('path',{d:'M9.5 4.5l1 -4M11.8 3l1.4 -3.6M7.4 6.2l.4 -3.6',stroke:'#3f7f3c','stroke-width':1.1,fill:'none','stroke-linecap':'round'},g);
+  }
+  for(const s of schaf){
+    for(let j=0;j<s[2];j++){
+      const g=el('g',{transform:'translate('+nf(s[0]+R(-13,13))+' '+nf(s[1]+R(-11,11))+') rotate('+nf(R(0,360))+')'},svg);
+      el('ellipse',{cx:.6,cy:1,rx:3.5,ry:2.7,class:'schatten'},g);
+      el('ellipse',{rx:3.5,ry:2.7,fill:'#fbfaf5',stroke:'#9c998e','stroke-width':.6},g);
+      el('circle',{cx:3.2,cy:0,r:1.35,fill:'#3a3936'},g);
+    }
+  }
+  for(const q of haus){
+    const g=el('g',{transform:'translate('+nf(q[0])+' '+nf(q[1])+') rotate('+nf(q[2])+')'},svg),rot=q[3]<.6;
+    if(q[4]<.55){
+      el('rect',{x:6.5,y:3.5,width:9,height:8,rx:1,class:'schatten'},g);
+      el('rect',{x:5,y:2,width:9,height:8,rx:1,fill:'#8a6a55',stroke:TINTE,'stroke-width':1},g);
+      el('path',{d:'M9.5 2V10',stroke:'rgba(255,255,255,.35)','stroke-width':1.1},g);
+    }
+    el('rect',{x:-7.5,y:-5,width:17,height:13,rx:1.5,class:'schatten'},g);
+    el('rect',{x:-9,y:-6.5,width:17,height:13,rx:1.5,fill:rot?'#cf5a3d':'#7d6e9c',stroke:TINTE,'stroke-width':1.1},g);
+    el('rect',{x:-8.4,y:0,width:15.8,height:5.9,rx:1,fill:'rgba(0,0,0,.17)'},g);
+    el('path',{d:'M-8.4 0H7.4',stroke:'rgba(255,255,255,.5)','stroke-width':1.2},g);
+    el('rect',{x:2.6,y:-4.6,width:2.8,height:2.8,fill:'#4d4038',stroke:TINTE,'stroke-width':.7},g);
+  }
+  G.haeuser=haus;G.teiche=teich;
+  baum.sort((a,b)=>a[1]-b[1]);
+  const stern=(x,y,ra,ri,rot)=>{let s='';for(let i=0;i<16;i++){const a=(rot+i*22.5)*Math.PI/180,q=i%2?ri:ra;s+=nf(x+Math.cos(a)*q)+','+nf(y+Math.sin(a)*q)+' ';}return s;};
+  for(const b of baum){
+    el('ellipse',{cx:nf(b[0]+2),cy:nf(b[1]+3),rx:nf(b[2]),ry:nf(b[2]*.9),class:'schatten'},svg);
+    if(b[3]){
+      el('polygon',{points:stern(b[0],b[1],b[2]*1.08,b[2]*.72,b[4]),fill:'#2c7045',stroke:'#1f5834','stroke-width':1,'stroke-linejoin':'round'},svg);
+      el('polygon',{points:stern(b[0]-.6,b[1]-.8,b[2]*.6,b[2]*.38,b[4]+11),fill:'#43905b'},svg);
+    }else{
+      el('circle',{cx:nf(b[0]),cy:nf(b[1]),r:nf(b[2]),fill:'#3f9150',stroke:'#27683e','stroke-width':1},svg);
+      el('circle',{cx:nf(b[0]-b[2]*.28),cy:nf(b[1]-b[2]*.3),r:nf(b[2]*.5),fill:'#63b468'},svg);
+    }
+  }
+  el('rect',{x:0,y:0,width:vw,height:vh,fill:'url(#vig)','pointer-events':'none'},svg);
+}
+
+function build(ohneEinfahrt){
+  const P=G.P,svg=$('#board');svg.textContent='';
+  VERT=window.innerWidth<720;
+  const frisch=!ohneEinfahrt&&G.phase!=='solved'&&!RUHIG;
+  G.len=PAD0+(P.L+P.W-1)*ALONG+PAD1;G.wid=P.H*LANE;
+  const vw=VERT?G.wid:G.len,vh=VERT?G.len:G.wid;
+  svg.setAttribute('viewBox','0 0 '+vw+' '+vh);G.vw=vw;G.vh=vh;
+  const pl=$('#platte');
+  pl.style.aspectRatio=vw+' / '+vh;
+  $('#buehne').classList.toggle('hoch',VERT);
+  if(VERT)pl.style.width='min(100% - 6px, '+Math.round(vw*1.4)+'px)';          // volle Breite, Gleise höchstens 1,4-fach
+  else{
+    const ab=300+(G.mode==='lern'?104:G.mode==='free'?46:0),w=u=>'max(200px, min(100% - 6px, calc((100'+u+' - '+ab+'px) * '+(vw/vh).toFixed(4)+')))';
+    pl.style.width=w('vh');pl.style.width=w('svh');                              // svh ändert sich beim Scrollen nicht
+  }
+
+  landschaft(svg,vw,vh);
+
+  // Gleise
+  let bed='',rail='';
+  const seen={},c0=-(P.L+PAD0/ALONG);
+  for(const t of P.trains)if(!seen[t.entry]){seen[t.entry]=1;bed+='M'+pp(pt(c0-.2,t.entry))+'L'+pp(pt(0,t.entry));rail+=railD(c0-.2,t.entry,t.entry,0,-c0+.2);}
+  for(const t of P.trains){bed+='M'+pp(pt(P.W-1,t.station))+'L'+pp(pt(P.W-1+.45,t.station));rail+=railD(P.W-1,t.station,t.station,0,.45);}
+  for(let c=0;c<P.W-1;c++)for(let r=0;r<P.H;r++)for(const r2 of P.out[c][r]){bed+=bedD(c,r,r2);rail+=railD(c,r,r2,0,1);}
+  if(P.L>=1)for(const r in seen){
+    const m=pt(flussC(+r),+r),bw=VERT?24:27,bh=VERT?27:24;
+    el('rect',{x:m[0]-bw/2+1.8,y:m[1]-bh/2+3,width:bw,height:bh,rx:2.5,class:'schatten'},svg);
+    el('rect',{x:m[0]-bw/2,y:m[1]-bh/2,width:bw,height:bh,rx:2.5,class:'bruecke'},svg);
+    el('path',{d:VERT?'M'+(m[0]-bw/2+2.6)+' '+(m[1]-bh/2+1.5)+'v'+(bh-3)+'M'+(m[0]+bw/2-2.6)+' '+(m[1]-bh/2+1.5)+'v'+(bh-3)
+                     :'M'+(m[0]-bw/2+1.5)+' '+(m[1]-bh/2+2.6)+'h'+(bw-3)+'M'+(m[0]-bw/2+1.5)+' '+(m[1]+bh/2-2.6)+'h'+(bw-3),class:'gelaender'},svg);
+  }
+  const gl=el('g',{class:frisch?'aufbau'+(VERT?'':' quer'):''},svg);
+  el('path',{d:bed,class:'rand',transform:'translate(1.6 2.6)'},gl);el('path',{d:bed,class:'schotter-u'},gl);el('path',{d:bed,class:'schotter'},gl);el('path',{d:bed,class:'schwelle'},gl);
+  el('path',{d:rail,class:'schiene-u'},gl);el('path',{d:rail,class:'schiene'},gl);
+
+  for(const t of P.trains){
+    const a=pt(P.W-1-.18,t.station),b=pt(P.W-1+.24,t.station);
+    for(const sg of [-1,1]){
+      const o=sg>0?13:-20;
+      el('rect',VERT?{x:a[0]+o,y:Math.min(a[1],b[1]),width:7,height:Math.abs(a[1]-b[1]),rx:1.5,class:'steig'}
+                    :{x:Math.min(a[0],b[0]),y:a[1]+o,width:Math.abs(a[0]-b[0]),height:7,rx:1.5,class:'steig'},svg);
+    }
+  }
+  el('rect',{x:0,y:0,width:vw,height:vh,class:'nl nachtfilm'},svg);
+  const li=el('g',{class:'nl'},svg);
+  for(const q of G.haeuser){
+    const g=el('g',{transform:'translate('+nf(q[0])+' '+nf(q[1])+') rotate('+nf(q[2])+')'},li);
+    el('circle',{r:15,fill:'url(#glimm)'},g);
+    el('rect',{x:-6,y:1.8,width:2.5,height:2.5,class:'fenster'},g);el('rect',{x:.6,y:1.8,width:2.5,height:2.5,class:'fenster'},g);el('rect',{x:-2.6,y:-4.6,width:2.3,height:2.3,class:'fenster'},g);
+  }
+  for(const t of G.teiche)for(let j=0;j<4;j++)
+    el('circle',{cx:nf(t[0]+Math.cos(j*1.7+t[2])*(9+j*2.2)),cy:nf(t[1]+Math.sin(j*1.7+t[2])*(7+j*1.6)),r:.95,class:'gluh',style:'animation-delay:-'+(j*.7).toFixed(1)+'s'},li);
+  for(const t of P.trains){
+    const h=pt(P.W-1+.6,t.station),m=pt(P.W-1+.03,t.station);
+    el('circle',{cx:h[0],cy:h[1],r:27,fill:'url(#glimm)'},li);
+    for(const sg of [-1,1]){
+      const x=VERT?m[0]+sg*16.5:m[0],y=VERT?m[1]:m[1]+sg*16.5;
+      el('circle',{cx:x,cy:y,r:11,fill:'url(#glimm)'},li);el('circle',{cx:x,cy:y,r:1.5,class:'lampe'},li);
+    }
+  }
+  for(const dn of P.dead){
+    for(const sg of [-1,1]){
+      const k=pt(dn[0]-.16,dn[1]+sg*.2);
+      el('circle',{cx:k[0],cy:k[1],r:2.7,fill:'#ff8a1f',stroke:TINTE,'stroke-width':.9},svg);el('circle',{cx:k[0],cy:k[1],r:.95,fill:HELL},svg);
+    }
+    const q=pt(dn[0]+.06,dn[1]),bx=VERT?10.5:0,by=VERT?0:10.5;
+    const bar={x1:q[0]-bx,y1:q[1]-by,x2:q[0]+bx,y2:q[1]+by};
+    el('line',Object.assign({class:'bake-u'},bar),svg);el('line',Object.assign({class:'bake-w'},bar),svg);el('line',Object.assign({class:'bake-r'},bar),svg);
+  }
+  spurG=el('g',{'pointer-events':'none'},svg);
+  const swAll=el('g',{class:frisch?'spaet':''},svg),bfAll=el('g',{class:frisch?'spaet':''},svg);
+  swG=P.sw.map(()=>el('g',{},swAll));
+  P.sw.forEach((_,k)=>drawSwitch(k,G.state[k]));
+
+  // Bahnhöfe
+  bfG=P.trains.map(t=>{
+    const F=FARBEN[t.id],g=el('g',{class:'bf'},bfAll),h=pt(P.W-1+.6,t.station);
+    const w=VERT?40:23,hh=VERT?23:40;
+    el('rect',{x:h[0]-w/2+1.5,y:h[1]-hh/2+3,width:w,height:hh,rx:3.5,class:'schatten'},g);
+    el('rect',{x:h[0]-w/2,y:h[1]-hh/2,width:w,height:hh,rx:3.5,fill:F.bg,class:'um dach'},g);
+    el('rect',VERT?{x:h[0]-w/2+.7,y:h[1],width:w-1.4,height:hh/2-.7,rx:3,fill:'rgba(0,0,0,.15)'}:{x:h[0],y:h[1]-hh/2+.7,width:w/2-.7,height:hh-1.4,rx:3,fill:'rgba(0,0,0,.15)'},g);
+    el('path',{d:VERT?'M'+(h[0]-w/2+2)+' '+h[1]+'H'+(h[0]+w/2-2):'M'+h[0]+' '+(h[1]-hh/2+2)+'V'+(h[1]+hh/2-2),stroke:'rgba(255,255,255,.45)','stroke-width':1.6},g);
+    el('circle',{cx:h[0],cy:h[1],r:8.6,fill:HELL,stroke:TINTE,'stroke-width':1.3},g);
+    el('text',{x:h[0],y:h[1],dy:'.36em','font-size':12,fill:TINTE},g).textContent=BUCHST[t.id];
+    const mx=h[0]+w/2-3,my=h[1]-hh/2+3;
+    const gut=el('g',{class:'marke gut'},g);
+    el('circle',{cx:mx,cy:my,r:6.2,fill:'#17a35a',stroke:HELL,'stroke-width':1.5},gut);
+    el('path',{d:'M'+(mx-2.9)+' '+(my+.2)+'l2 2.1 3.8 -4.2',stroke:HELL,'stroke-width':1.8,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},gut);
+    const bad=el('g',{class:'marke schlecht'},g);
+    el('circle',{cx:mx,cy:my,r:6.2,fill:'#e0412f',stroke:HELL,'stroke-width':1.5},bad);
+    el('path',{d:'M'+(mx-2.4)+' '+(my-2.4)+'l4.8 4.8m0 -4.8l-4.8 4.8',stroke:HELL,'stroke-width':1.8,fill:'none','stroke-linecap':'round'},bad);
+    return g;
+  });
+
+  fxG=el('g',{},svg);
+
+  // Züge
+  zugG=P.trains.map(t=>{
+    const F=FARBEN[t.id],g=el('g',{class:'zug'},svg);
+    const kup=el('line',{class:'kupplung'},g);
+    const fahrzeug=lok=>{
+      const v=el('g',{},g),L=lok?26:18,B=lok?16:13;
+      const sh=el('rect',{x:-L/2,y:-B/2,width:L,height:B,rx:lok?5:3,class:'schatten'},v);
+      const bd=el('g',{},v);
+      if(lok)el('polygon',{points:'11,-4.6 52,-18 52,18 11,4.6',fill:'url(#kegel)',class:'nl'},bd);
+      el('rect',{x:-L/2,y:-B/2,width:L,height:B,rx:lok?5:3,fill:F.bg,class:'um'},bd);
+      if(!lok){el('circle',{cx:-8.2,cy:-3.6,r:1.3,class:'nl schluss'},bd);el('circle',{cx:-8.2,cy:3.6,r:1.3,class:'nl schluss'},bd);}
+      if(lok){
+        el('rect',{x:-9,y:-5,width:15,height:10,rx:2.5,fill:F.dk},bd);
+        el('rect',{x:6.6,y:-4.6,width:2.3,height:9.2,rx:1,fill:'#cfeeff',stroke:TINTE,'stroke-width':.6},bd);
+        el('circle',{cx:11.2,cy:-4.6,r:1.4,fill:'#fff6c4'},bd);el('circle',{cx:11.2,cy:4.6,r:1.4,fill:'#fff6c4'},bd);
+      }else{
+        el('rect',{x:-6,y:-3.8,width:12,height:7.6,rx:1.5,fill:F.dk},bd);
+        el('path',{d:'M-4.5 0H4.5',stroke:'rgba(255,255,255,.4)','stroke-width':1.2,'stroke-linecap':'round'},bd);
+      }
+      return{v:v,sh:sh,bd:bd};
+    };
+    const wag=fahrzeug(false),lok=fahrzeug(true);
+    const ab=el('g',{},g);
+    el('circle',{r:6.1,fill:HELL,stroke:TINTE,'stroke-width':1.1},ab);
+    el('text',{dy:'.36em','font-size':9.2,fill:TINTE},ab).textContent=BUCHST[t.id];
+    return{g:g,lok:lok,wag:wag,ab:ab,kup:kup};
+  });
+  rauchG=el('g',{},svg);
+
+  // Tunnel an der Einfahrt
+  const tun=el('g',{'pointer-events':'none',class:'tun'},svg),ts={};
+  for(const t of P.trains)if(!ts[t.entry]){
+    ts[t.entry]=1;
+    const e=pt(c0,t.entry),g=el('g',{transform:'translate('+pp(e)+')'+(VERT?'':' rotate(90)')},tun);
+    el('ellipse',{cx:0,cy:4,rx:26.5,ry:20,class:'t-huegel'},g);
+    el('path',{d:'M-17 -6l-1 -3M-20 2l-2 -2.4M17 -6l1 -3M21 1l2 -2.4',class:'halm'},g);
+    el('path',{d:'M-12.5 5V-4.5a12.5 12.5 0 0 1 25 0V5Z',class:'t-stein'},g);
+    el('path',{d:'M-9.2 5V-4.5a9.2 9.2 0 0 1 18.4 0V5Z',fill:'#161d28'},g);
+  }
+
+  // Tippflächen
+  const hits=el('g',{},svg);
+  const fl=(k,a0,a1,main)=>{
+    const s=P.sw[k],p=pt(s.c+a0,s.r),q=pt(s.c+a1,s.r);
+    const x=VERT?p[0]-LANE/2:Math.min(p[0],q[0]),y=VERT?Math.min(p[1],q[1]):p[1]-LANE/2;
+    const w=VERT?LANE:Math.abs(q[0]-p[0]),h=VERT?Math.abs(q[1]-p[1]):LANE;
+    const e=el('rect',{x:x,y:y,width:w,height:h,class:'griff'},hits);
+    e.addEventListener('click',()=>toggle(k));
+    if(main){
+      e.setAttribute('tabindex',0);e.setAttribute('role','button');s.hit=e;
+      e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(k);}});
+    }
+  };
+  P.sw.forEach((_,k)=>fl(k,.5,.74,false));
+  P.sw.forEach((_,k)=>fl(k,-.5,.5,true));
+  P.sw.forEach((_,k)=>labelSwitch(k));
+
+  if(G.phase==='solved'){
+    const res=simulate(P,G.state);
+    drawTrains(res,res.ticks);
+    bfG.forEach(g=>g.setAttribute('class','bf ok'));
+    setTakt(Math.ceil(res.ticks));
+  }else{
+    G.phase='idle';G.last=null;setTakt(0);
+    if(ohneEinfahrt)drawTrains(null,0);else einfahrt();
+  }
+  refresh();
+}
+
+function drawSwitch(k,pos){
+  const P=G.P,s=P.sw[k],g=swG[k];g.textContent='';
+  const o=P.out[s.c][s.r],act=o[pos],ina=o[1-pos];
+  g.setAttribute('class',(s.type==='W'?'w':(P.grp[k]>=0?'k'+P.grp[k]:''))+(G.fest[k]?' fest':''));
+  // Sperrbalken auf dem anderen Schenkel
+  const q=ept(s.c,s.r,ina,.44),t=tang(s.r,ina,.44),bx=-t[1]*5.6,by=t[0]*5.6;
+  const bar={x1:nf(q[0]-bx),y1:nf(q[1]-by),x2:nf(q[0]+bx),y2:nf(q[1]+by)};
+  el('line',Object.assign({class:'sperre-u'},bar),g);el('line',Object.assign({class:'sperre'},bar),g);
+  // Pfeil auf dem gestellten Schenkel
+  let d='';
+  for(let j=0;j<=8;j++)d+=(j?'L':'M')+pp(ept(s.c,s.r,act,.13+.37*j/8));
+  el('path',{d:d,class:'pfeil-u'},g);el('path',{d:d,class:'pfeil'},g);
+  const e=ept(s.c,s.r,act,.5),u=tang(s.r,act,.5),nx=-u[1],ny=u[0];
+  el('polygon',{points:pp([e[0]+u[0]*8.5,e[1]+u[1]*8.5])+' '+pp([e[0]+nx*6-u[0]*1.5,e[1]+ny*6-u[1]*1.5])+' '+pp([e[0]-nx*6-u[0]*1.5,e[1]-ny*6-u[1]*1.5]),class:'spitze'},g);
+  const n=pt(s.c,s.r);
+  if(s.type==='W')el('rect',{x:n[0]-4,y:n[1]-4,width:8,height:8,transform:'rotate(45 '+nf(n[0])+' '+nf(n[1])+')',class:'dreh'},g);
+  else{el('circle',{cx:n[0],cy:n[1],r:7.6,class:'kring'},g);el('circle',{cx:n[0],cy:n[1],r:4.4,class:'dreh'},g);}
+}
+function labelSwitch(k){
+  const P=G.P,s=P.sw[k];if(!s.hit)return;
+  const act=P.out[s.c][s.r][G.state[k]];
+  s.hit.setAttribute('aria-label',(s.type==='W'?'Wechselweiche ':P.grp[k]>=0?'Gekoppelte Weiche ':'Weiche ')+(k+1)+', führt auf Gleis '+(act+1));
+}
+
+function vehAt(p,tau){
+  const T=p.length-1;
+  if(tau<=0||T===0)return{c:p[0][0]+Math.min(tau,0),r:p[0][1],d:0};
+  const fl=Math.min(Math.floor(tau),T-1),f=tau-fl,a=p[fl],b=p[fl+1];
+  return{c:a[0]+f,r:a[1]+(b[1]-a[1])*sm(f),d:(b[1]-a[1])*6*f*(1-f)};
+}
+function setVeh(o,s,dx,dy,rot){
+  const q=pt(s.c,s.r),ang=(VERT?Math.atan2(-ALONG,s.d*LANE):Math.atan2(s.d*LANE,ALONG))*180/Math.PI+rot;
+  o.v.setAttribute('transform','translate('+(q[0]+dx).toFixed(2)+' '+(q[1]+dy).toFixed(2)+')');
+  o.sh.setAttribute('transform','translate(1.6 2.8) rotate('+ang.toFixed(1)+')');
+  o.bd.setAttribute('transform','rotate('+ang.toFixed(1)+')');
+  return[q[0]+dx,q[1]+dy];
+}
+function drawTrains(res,tt){
+  const P=G.P;
+  for(let i=0;i<P.trains.length;i++){
+    const p=res?res.paths[i]:[[-P.trains[i].delay,P.trains[i].entry]],tl=Math.min(tt,p.length-1);
+    let dx=0,dy=0,rot=0;
+    if(res&&res.crash&&tt>=res.ticks){
+      if(i===res.crash.a){dx=-4.5;dy=-4.5;rot=-24;}else if(i===res.crash.b){dx=4.5;dy=4.5;rot=19;}
+    }
+    const w=setVeh(zugG[i].wag,vehAt(p,tl-WAGEN),0,0,0);
+    const q=setVeh(zugG[i].lok,vehAt(p,tl),dx,dy,rot),ku=zugG[i].kup;
+    ku.setAttribute('x1',w[0].toFixed(2));ku.setAttribute('y1',w[1].toFixed(2));ku.setAttribute('x2',q[0].toFixed(2));ku.setAttribute('y2',q[1].toFixed(2));
+    zugG[i].ab.setAttribute('transform','translate('+q[0].toFixed(2)+' '+q[1].toFixed(2)+')');
+  }
+}
+function dampf(p,tau){
+  const v=vehAt(p,tau-.17),q=pt(v.c,v.r);
+  const e=el('circle',{cx:q[0].toFixed(1),cy:q[1].toFixed(1),r:2.6,class:'rauch',
+    style:'--dx:'+(Math.random()*10-5).toFixed(1)+'px;--dy:'+(Math.random()*10-5).toFixed(1)+'px'},rauchG);
+  e.addEventListener('animationend',()=>e.remove());
+}
+function einfahrt(){
+  const P=G.P;
+  if(RUHIG){drawTrains(null,0);return;}
+  const id=++RUN,weg=P.L+1.2,dauer=560*weg,t0=performance.now();let puff=0;
+  rauchG.textContent='';
+  drawTrains(null,-weg);
+  const step=now=>{
+    if(RUN!==id)return;
+    const u=Math.min(1,Math.max(0,now-t0)/dauer),tau=-weg*Math.pow(1-u,2.4);
+    drawTrains(null,tau);
+    if(u<.82&&now-puff>170){puff=now;for(const t of P.trains)dampf([[-t.delay,t.entry]],tau);}
+    if(u<1)requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function setTakt(t){$('#takt').textContent='Takt '+t+' von '+(G.P.L+G.P.W-1);}
+
+function resetRun(){
+  RUN++;G.phase='idle';G.last=null;fxG.textContent='';rauchG.textContent='';
+  bfG.forEach(g=>g.setAttribute('class','bf'));
+  zugG.forEach(z=>z.g.setAttribute('class','zug'));
+  G.P.sw.forEach((_,k)=>drawSwitch(k,G.state[k]));
+  drawTrains(null,0);setTakt(0);
+}
+
+function stelle(k,merken){
+  const P=G.P,both=P.cp[k]>=0?[k,P.cp[k]]:[k];
+  for(const j of both){
+    G.state[j]^=1;drawSwitch(j,G.state[j]);labelSwitch(j);
+    swG[j].classList.add('stell');
+  }
+  if(merken)G.hist.push(k);
+  KLANG.weiche();buzz(8);persist();refresh();
+}
+function toggle(k){
+  if(BUSY||G.phase==='running'||G.phase==='solved')return;
+  if(G.fest[k]){$('#meldung').textContent='Diese Weiche steht durch den Tipp fest.';return;}
+  if(G.phase==='failed')resetRun();
+  stelle(k,true);
+}
+function zurueck(){
+  if(BUSY||!G||G.phase==='running'||G.phase==='solved'||!G.hist.length)return;
+  if(G.phase==='failed')resetRun();
+  stelle(G.hist.pop(),false);
+}
+function tipp(){
+  if(BUSY||!G||G.mode==='lern'||G.phase==='running'||G.phase==='solved')return;
+  if(G.phase==='failed')resetRun();
+  const P=G.P,k=wichtig(P).find(j=>G.state[j]!==P.sol[j]);
+  if(k===undefined){$('#meldung').textContent='Alle wichtigen Weichen stehen schon richtig. Gib Abfahrt.';return;}
+  for(const j of(P.cp[k]>=0?[k,P.cp[k]]:[k])){
+    G.state[j]=P.sol[j];G.fest[j]=true;
+    drawSwitch(j,G.state[j]);labelSwitch(j);swG[j].classList.add('stell');
+  }
+  G.attempts.push('T');G.hist=[];
+  KLANG.tipp();persist();refresh();
+  $('#meldung').textContent='Tipp: Die grün markierte Weiche steht jetzt richtig und bleibt fest. Das kostet eine Fahrt.';
+}
+
+let TEMPO=1,toastT=0;
+function melde(text,art){
+  const t=$('#toast');t.textContent=text;t.className='toast zeig '+(art||'');
+  clearTimeout(toastT);toastT=setTimeout(meldeAus,2600);
+}
+function meldeAus(){clearTimeout(toastT);$('#toast').className='toast';}
+
+/* Gepunktete Spur der letzten Fahrt, damit man sieht, wo es schiefging */
+function zeichneSpur(res){
+  spurG.textContent='';
+  const P=G.P,n=P.trains.length;
+  res.paths.forEach((p,i)=>{
+    const off=(i-(n-1)/2)*2.5,T=Math.min(res.ticks,p.length-1);let d='';
+    for(let s=0;s<=Math.ceil(T*8);s++){
+      const v=vehAt(p,Math.min(T,s/8)),q=pt(v.c,v.r),tx=VERT?v.d*LANE:ALONG,ty=VERT?-ALONG:v.d*LANE,l=Math.hypot(tx,ty);
+      d+=(s?'L':'M')+nf(q[0]-ty/l*off)+' '+nf(q[1]+tx/l*off);
+    }
+    el('path',{d:d,class:'spur-u'},spurG);el('path',{d:d,class:'spur',stroke:FARBEN[P.trains[i].id].bg},spurG);
+  });
+}
+
+function abfahrt(){
+  if(G.phase==='running'||G.phase==='solved')return;
+  if(G.phase==='failed')resetRun();
+  const P=G.P,res=simulate(P,G.state),id=++RUN,shown=G.state.slice(),da=P.trains.map(()=>false),knopf=$('#ab');
+  let fi=0,lastTick=-1,puff=0,vt=0,letzte=performance.now();
+  rauchG.textContent='';spurG.textContent='';meldeAus();
+  G.phase='running';G.los=letzte;refresh();KLANG.pfiff();
+  const step=now=>{
+    if(RUN!==id)return;
+    vt+=Math.max(0,now-letzte)*TEMPO;letzte=now;
+    const tt=Math.min(vt/TICK,res.ticks);
+    while(fi<res.flips.length&&res.flips[fi].tick-.45<=tt){const k=res.flips[fi].k;shown[k]^=1;drawSwitch(k,shown[k]);KLANG.weiche();fi++;}
+    drawTrains(res,tt);
+    for(let i=0;i<da.length;i++){                          // Ankunft sofort melden
+      const p=res.paths[i],T=p.length-1;
+      if(da[i]||tt<T||T>res.ticks||p[T][0]!==P.W-1)continue;
+      da[i]=true;
+      if(p[T][1]===P.trains[i].station){bfG[i].setAttribute('class','bf ok');KLANG.ding(i);}
+      else{
+        zugG[i].g.setAttribute('class','zug falsch');
+        const j=P.trains.findIndex(u=>u.station===p[T][1]);
+        if(j>=0&&bfG[j].getAttribute('class')==='bf')bfG[j].setAttribute('class','bf falsch');
+        KLANG.falsch();buzz(40);
+      }
+    }
+    if(!RUHIG&&now-puff>170){
+      puff=now;
+      for(const p of res.paths)if(tt<p.length-1)dampf(p,tt);
+    }
+    knopf.style.setProperty('--p',(res.ticks?tt/res.ticks:1).toFixed(3));
+    const tk=Math.min(Math.ceil(res.ticks),Math.ceil(tt));
+    if(tk!==lastTick){lastTick=tk;setTakt(tk);if(tk>0&&tt<res.ticks)KLANG.takt();}
+    if(tt<res.ticks)requestAnimationFrame(step);else finish(res);
+  };
+  requestAnimationFrame(step);
+}
+
+function star(x,y,R,r,n){let s='';for(let i=0;i<n*2;i++){const a=Math.PI*i/n,q=i%2?r:R;s+=(x+Math.cos(a)*q).toFixed(1)+','+(y+Math.sin(a)*q).toFixed(1)+' ';}return s;}
+function konfetti(){
+  const cols=[HELL,'#ffc21a','#e0412f','#2f74e6','#35dcff'],P=G.P;
+  P.trains.forEach(t=>{
+    const h=pt(P.W-1+.6,t.station);
+    for(let j=0;j<20;j++){
+      const a=Math.random()*6.283,d=16+Math.random()*44;
+      el('rect',{x:h[0]-1.6,y:h[1]-1.6,width:3.2,height:3.2,fill:cols[j%5],class:'konf',
+        style:'--dx:'+(Math.cos(a)*d).toFixed(1)+'px;--dy:'+(Math.sin(a)*d).toFixed(1)+'px;animation-delay:'+(Math.random()*.18).toFixed(2)+'s'},fxG);
+    }
+  });
+}
+
+function splitter(x,y){
+  const cols=['#ffc21a','#ff8a1f','#e0412f','#3a3f46',HELL];
+  for(let j=0;j<18;j++){
+    const a=Math.random()*6.283,d=18+Math.random()*36;
+    el('rect',{x:x-1.7,y:y-1.7,width:3.4,height:3.4,fill:cols[j%5],class:'konf',
+      style:'--dx:'+(Math.cos(a)*d).toFixed(1)+'px;--dy:'+(Math.sin(a)*d).toFixed(1)+'px'},fxG);
+  }
+  if(RUHIG)return;
+  for(let j=0;j<5;j++)
+    el('circle',{cx:(x+Math.random()*10-5).toFixed(1),cy:(y+Math.random()*10-5).toFixed(1),r:4.6,class:'rauch qualm',
+      style:'--dx:'+(Math.random()*26-13).toFixed(1)+'px;--dy:'+(Math.random()*26-13).toFixed(1)+'px;animation-delay:'+(j*.07).toFixed(2)+'s'},rauchG);
+  el('rect',{x:0,y:0,width:G.vw,height:G.vh,class:'blitz'},rauchG);
+}
+
+function finish(res){
+  const P=G.P,g=G;
+  $('#ab').style.removeProperty('--p');
+  if(res.ok){
+    G.attempts.push('G');G.phase='solved';
+    bfG.forEach(e=>e.setAttribute('class','bf ok'));
+    konfetti();buzz([20,60,20]);KLANG.gong();setTimeout(()=>KLANG.stempel(),420);
+    melde(G.attempts.length===1?'Auf Anhieb gelöst':'Alle Züge am Ziel','gruen');
+    setTimeout(()=>{if(G===g&&G.phase==='solved')$('#ergebnis').scrollIntoView({behavior:RUHIG?'auto':'smooth',block:'end'});},1500);
+    if(G.mode==='daily'&&store.last!==G.day.no){
+      store.streak=store.last===G.day.no-1?(store.streak||0)+1:1;
+      store.last=G.day.no;
+      const s=store.stat=store.stat||{n:0,s:0,best:0,v:[0,0,0,0,0,0,0]},n=G.attempts.length;
+      s.n++;s.s+=n;s.best=Math.max(s.best,store.streak);s.v[Math.min(n,7)-1]++;
+      save();
+    }
+    if(G.mode==='lern'&&G.lern===LERN.length-1){store.tut=1;save();}
+  }else{
+    G.attempts.push(res.crash?'K':'F');G.phase='failed';G.last=res;
+    zeichneSpur(res);
+    if(res.crash){
+      const k=pt(res.crash.col,res.crash.row);
+      el('polygon',{points:star(k[0],k[1],21,10,9),class:'knall'},fxG);
+      splitter(k[0],k[1]);
+      const t=$('#platte');t.classList.remove('ruck');void t.offsetWidth;t.classList.add('ruck');
+      buzz(120);KLANG.krach();
+    }else{
+      P.trains.forEach((t,i)=>{
+        if(res.wrong.indexOf(i)>=0){
+          zugG[i].g.setAttribute('class','zug falsch');
+          const j=P.trains.findIndex(u=>u.station===res.end[i]);
+          if(j>=0&&bfG[j].getAttribute('class')==='bf')bfG[j].setAttribute('class','bf falsch');
+        }
+      });
+      P.trains.forEach((t,i)=>{if(res.wrong.indexOf(i)<0)bfG[i].setAttribute('class','bf ok');});
+      buzz(60);
+    }
+    melde(meldung(),'rot');
+  }
+  const id=RUN;
+  setTimeout(()=>{if(RUN===id&&G.P===P)P.sw.forEach((_,k)=>drawSwitch(k,G.state[k]));},700);
+  persist();refresh();
+}
+
+function neustart(){
+  if(BUSY||!G||G.phase==='solved')return;
+  const abbruch=G.phase==='running';
+  if(abbruch)G.attempts.push('A');
+  G.state=G.P.init.slice();G.hist=[];
+  G.fest.forEach((f,k)=>{if(f)G.state[k]=G.P.sol[k];});
+  resetRun();spurG.textContent='';meldeAus();
+  G.P.sw.forEach((_,k)=>labelSwitch(k));
+  persist();refresh();
+  $('#meldung').textContent=(abbruch?'Fahrt abgebrochen, sie zählt mit. ':'')+'Alle Weichen stehen wieder wie am Anfang.';
+  einfahrt();
+}
+
+function persist(){
+  const d={state:G.state,attempts:G.attempts,solved:G.phase==='solved',fest:G.fest};
+  if(G.mode==='daily')store.daily=Object.assign({},store.daily&&store.daily.key===G.day.key?store.daily:{},d,{key:G.day.key});
+  else if(G.mode==='archiv'){store.archiv=store.archiv||{};store.archiv[G.day.key]=d;}
+  else return;
+  save();
+}
+
+function meldung(){
+  const P=G.P,n=G.attempts.length;
+  if(G.phase==='running')return'Züge unterwegs.';
+  if(G.phase==='solved')return'Alle Züge sind im richtigen Bahnhof.';
+  if(G.phase==='failed'&&G.last){
+    const r=G.last,z=i=>BUCHST[P.trains[i].id];
+    if(r.crash){
+      if(r.crash.kind==='d')return'Zug '+z(r.crash.a)+' fährt in Takt '+r.crash.tick+' in die Baustelle.';
+      if(r.crash.kind==='x')return'Zusammenstoß auf der Kreuzung: Zug '+z(r.crash.a)+' und Zug '+z(r.crash.b)+' in Takt '+r.crash.tick+'.';
+      return'Zusammenstoß: Zug '+z(r.crash.a)+' und Zug '+z(r.crash.b)+' treffen sich in Takt '+r.crash.tick+'.';
+    }
+    const teile=r.wrong.map(i=>{const j=P.trains.findIndex(u=>u.station===r.end[i]);return z(i)+' steht in '+(j>=0?z(j):'?');});
+    return'Falscher Bahnhof: '+teile.join(', ')+'.';
+  }
+  return n?'Weichen neu stellen, dann Abfahrt.':'Weichen stellen, dann Abfahrt.';
+}
+
+function refresh(){
+  const n=G.attempts.length,m=G.mode,daily=m==='daily',solved=G.phase==='solved',lauf=G.phase==='running';
+  $('#tabDaily').setAttribute('aria-selected',daily);$('#tabFree').setAttribute('aria-selected',m==='free');$('#tabArch').setAttribute('aria-selected',m==='archiv');
+  $('#stufen').hidden=m!=='free';
+  document.querySelectorAll('#stufen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tier===G.tier));
+  $('#plan').textContent=daily?'Tagesplan '+G.day.no+', '+G.day.label+', '+G.tier
+    :m==='archiv'?'Archiv: Plan '+G.day.no+', '+G.day.label+', '+G.tier
+    :m==='lern'?'Lernplan '+(G.lern+1)+' von '+LERN.length:'Plan '+(G.seed%100000)+', '+G.tier;
+  $('#lehre').hidden=m!=='lern';
+  if(m==='lern'){$('#lTitel').textContent=LERN[G.lern].titel;$('#lText').textContent=LERN[G.lern].text;}
+  const zs=String(Math.min(n,999)).padStart(3,'0');
+  if(zs!==KLAPP){
+    $('#klappen').innerHTML=zs.split('').map((c,i)=>'<i'+(KLAPP&&n>0&&c!==KLAPP[i]?' class="neu"':'')+'>'+c+'</i>').join('');
+    KLAPP=zs;
+  }
+  $('#ab').disabled=solved;$('#ab').classList.toggle('laeuft',lauf);
+  $('#abText').textContent=lauf?(TEMPO>1?'Normal':'Schneller'):'Abfahrt';
+  $('#neustart').disabled=solved;
+  $('#zurueck').disabled=lauf||solved||!G.hist.length;
+  $('#tipp').hidden=m==='lern';$('#tipp').disabled=lauf||solved;
+  const an=store.ton!==false;$('#ton').textContent=an?'Ton an':'Ton aus';$('#ton').setAttribute('aria-pressed',an);
+  $('#lampen').innerHTML=G.attempts.map(a=>'<i class="'+a+'"></i>').join('');
+  $('#meldung').textContent=meldung();
+  $('#ergebnis').hidden=!solved;
+  if(solved){
+    $('#ergTitel').textContent='Gelöst in '+fahrten(n);
+    $('#stempel').textContent=n===1?'Pünktlich':n<=3?'Fast pünktlich':n<=6?'Verspätet':'Stark verspätet';
+    $('#stempel').classList.toggle('gold',n===1);
+    $('#teilen').hidden=!daily;
+    const nb=$('#neu');nb.hidden=daily;
+    nb.textContent=m==='free'?'Neuer Plan':m==='archiv'?'Zum Archiv':G.lern<LERN.length-1?'Nächster Lernplan':'Zum Tagesplan';
+    $('#countdown').hidden=!daily;$('#eintrag').hidden=!daily;
+    if(daily){tickCountdown();zeigeEintrag();}
+  }
+}
+
+/* ---------- Rangliste (PocketBase) ---------- */
+const API='https://api.thssn.dev',SAMMLUNG='stellwerk_daily',SORT='fahrten,created';
+const h=(tag,cls,txt,parent)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(parent)parent.appendChild(e);return e;};
+async function pb(pfad,opt){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+  try{
+    const r=await fetch(API+'/api/collections/'+SAMMLUNG+'/records'+pfad,Object.assign({signal:c.signal},opt));
+    return{ok:r.ok,status:r.status,j:await r.json().catch(()=>null)};
+  }catch(e){return{ok:false,status:0,j:null};}
+  finally{clearTimeout(t);}
+}
+async function rangliste(key,meine){
+  const f=encodeURIComponent;
+  const a=await pb('?perPage=10&sort='+SORT+'&fields=id,username,fahrten&filter='+f("date='"+key+"'"));
+  if(!a.ok||!a.j)return{ok:false,status:a.status};
+  const o={ok:true,top:a.j.items||[],gesamt:a.j.totalItems||0};
+  if(meine){
+    const b=await pb('?perPage=1&fields=id&filter='+f("date='"+key+"' && fahrten<"+meine));
+    if(b.ok&&b.j)o.platz=(b.j.totalItems||0)+1;
+  }
+  return o;
+}
+const fehlertext=st=>st===404?'Die Rangliste ist noch nicht eingerichtet.':'Die Rangliste ist gerade nicht erreichbar. Versuch es später noch einmal.';
+async function sende(){
+  const d=store.daily,g=G;
+  if(!d||!d.solved||d.sent||g.sendet||!store.name)return;
+  g.sendet=true;g.rangFehler='';zeigeEintrag();
+  if(!store.cid){store.cid=window.crypto&&crypto.randomUUID?crypto.randomUUID():'c'+Date.now().toString(36)+Math.random().toString(36).slice(2);save();}
+  const r=await pb('',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({date:d.key,username:store.name,fahrten:d.attempts.length,verlauf:d.attempts.join(''),client_id:store.cid})});
+  g.sendet=false;
+  const doppelt=r.status===400&&r.j&&r.j.data&&Object.keys(r.j.data).some(k=>/not_unique/.test((r.j.data[k]||{}).code||''));
+  if(r.ok||doppelt){
+    d.sent=true;if(r.ok&&r.j)d.rid=r.j.id;save();
+    const l=await rangliste(d.key,d.attempts.length);
+    if(l.ok&&l.platz){d.rang=[l.platz,l.gesamt];save();}
+  }else g.rangFehler=fehlertext(r.status);
+  if(G===g&&G.phase==='solved')zeigeEintrag();
+}
+function zeigeEintrag(){
+  const box=$('#eintrag'),d=store.daily||{};box.textContent='';
+  const knopf=(t,fn,c)=>{const e=h('button',c,t,box);e.type='button';e.addEventListener('click',fn);return e;};
+  if(d.sent){
+    h('p',null,d.rang?'Eingetragen: Platz '+d.rang[0]+' von '+d.rang[1]+'.':'Du stehst in der Rangliste.',box);
+    knopf('Rangliste ansehen',()=>oeffneTafel('rang'));
+    return;
+  }
+  if(G.sendet){h('p',null,'Wird eingetragen …',box);return;}
+  if(store.name&&!G.nameNeu){
+    knopf('Als '+store.name+' eintragen',sende);
+    knopf('Namen ändern',()=>{G.nameNeu=true;zeigeEintrag();},'link');
+  }else{
+    const f=h('form',null,null,box),inp=h('input',null,null,f),ok=h('button',null,'Eintragen',f);
+    inp.type='text';inp.maxLength=20;inp.placeholder='Dein Name für die Rangliste';inp.value=store.name||'';inp.setAttribute('aria-label','Dein Name für die Rangliste');
+    inp.autocomplete='nickname';ok.type='submit';
+    f.addEventListener('submit',e=>{
+      e.preventDefault();
+      const name=inp.value.trim().replace(/\s+/g,' ');
+      if(name.length<2){G.rangFehler='Der Name braucht mindestens 2 Zeichen.';zeigeEintrag();return;}
+      store.name=name;save();G.nameNeu=false;sende();
+    });
+  }
+  if(G.rangFehler)h('p','fehler',G.rangFehler,box);
+  h('p','klein','Gespeichert werden Name, Fahrten, Datum und eine zufällige Gerätekennung. Der Name ist öffentlich sichtbar.',box);
+}
+
+/* ---------- Tafeln: Rangliste, Statistik, Archiv ---------- */
+const tafel=$('#tafel'),archiv=$('#archiv');let TAFELNR=0;
+const auf=d=>{if(d.open)return;if(d.showModal)d.showModal();else d.setAttribute('open','');};
+const zu=d=>{try{d.close();}catch(e){d.removeAttribute('open');}};
+function oeffneTafel(was){
+  $('#dRang').setAttribute('aria-selected',was==='rang');$('#dStat').setAttribute('aria-selected',was==='stat');
+  const box=$('#dInhalt');box.textContent='';auf(tafel);
+  if(was==='stat')zeigeStatistik(box);else zeigeRangliste(box);
+}
+function rangZeile(ol,rang,e,ich){
+  const li=h('li',ich?'ich':null,null,ol);
+  h('span',null,rang+'.',li);h('span','name',e.username,li);h('span',null,fahrten(e.fahrten),li);
+}
+async function zeigeRangliste(box){
+  const nr=++TAFELNR,t=heute(),d=store.daily&&store.daily.key===t.key?store.daily:null;
+  h('h2',null,'Rangliste vom '+t.label,box);
+  const st=h('p','leise','Rangliste wird geladen …',box);
+  const g=await rangliste(t.key,d&&d.sent?d.attempts.length:0);
+  if(nr!==TAFELNR)return;
+  if(!g.ok){st.textContent=fehlertext(g.status);return;}
+  if(!g.top.length)st.textContent='Heute steht noch niemand in der Rangliste.';
+  else{
+    st.remove();
+    const ol=h('ol','rangliste',null,box);let rang=0,vor=null;
+    g.top.forEach((e,i)=>{if(e.fahrten!==vor){rang=i+1;vor=e.fahrten;}rangZeile(ol,rang,e,!!(d&&d.rid&&d.rid===e.id));});
+    if(d&&d.sent&&g.platz&&!g.top.some(e=>e.id===d.rid)){
+      h('li','punkte','…',ol);rangZeile(ol,g.platz,{username:store.name,fahrten:d.attempts.length},true);
+    }
+  }
+  if(d&&d.sent&&g.platz){d.rang=[g.platz,g.gesamt];save();h('p','platz','Dein Platz: '+g.platz+' von '+g.gesamt,box);}
+  else h('p','leise',d&&d.solved?'Trag dich über die Ergebniskarte ein.':'Löse den Tagesplan, dann kannst du dich eintragen.',box);
+}
+function zeigeStatistik(box){
+  TAFELNR++;
+  const s=store.stat||{n:0,s:0,best:0,v:[0,0,0,0,0,0,0]},serie=store.streak&&store.last>=heute().no-1?store.streak:0;
+  h('h2',null,'Deine Statistik',box);
+  const k=h('div','kacheln',null,box);
+  [['Gelöst',s.n],['Serie',serie],['Längste Serie',s.best],['Fahrten im Schnitt',s.n?(s.s/s.n).toFixed(1).replace('.',','):'–']]
+    .forEach(q=>{const c=h('div',null,null,k);h('b',null,String(q[1]),c);h('span',null,q[0],c);});
+  h('h3',null,'Wie viele Fahrten du pro Tagesplan gebraucht hast',box);
+  const max=Math.max.apply(null,s.v.concat(1)),t=h('div','balken',null,box);
+  t.setAttribute('role','table');
+  s.v.forEach((v,i)=>{
+    const lab=i<6?String(i+1):'7+',r=h('div','reihe',null,t);
+    r.setAttribute('role','row');r.title=lab+(i===0?' Fahrt':' Fahrten')+': '+v+(v===1?' Tagesplan':' Tagespläne');
+    h('span','bl',lab,r).setAttribute('role','rowheader');
+    h('i',null,null,h('span','spur',null,r)).style.width=(v/max*100)+'%';
+    h('span','bw',String(v),r).setAttribute('role','cell');
+  });
+}
+function oeffneArchiv(){
+  const box=$('#aListe'),t=heute();box.textContent='';
+  if(t.no<=1)h('p','leise','Noch keine früheren Pläne. Morgen steht der heutige hier.',box);
+  for(let no=t.no-1;no>=Math.max(1,t.no-60);no--){
+    const d=tagAusNr(no),sv=(store.archiv||{})[d.key],b=h('button','atag',null,box);
+    b.type='button';
+    h('span',null,'Plan '+no+', '+d.label+', '+TAGESSTUFE[d.wd],b);
+    h('span','leise',sv&&sv.solved?'gelöst in '+fahrten(sv.attempts.length):sv&&sv.attempts&&sv.attempts.length?'angefangen':'offen',b);
+    b.addEventListener('click',()=>{zu(archiv);lernVorbei();startArchiv(no);});
+  }
+  auf(archiv);
+}
+function lernVorbei(){if(G&&G.mode==='lern'&&!store.tut){store.tut=1;save();}}
+
+function tickCountdown(){
+  const b=berlin(Date.now()),s=Math.max(0,86400-(b.hour*3600+b.minute*60+b.second)),p=n=>String(n).padStart(2,'0');
+  $('#countdown').textContent=(store.streak>1?'Serie: '+store.streak+' Tage. ':'')+'Nächster Plan in '+p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60);
+}
+
+function teilText(){
+  const map={K:'🟥',F:'🟨',G:'🟩',A:'⬜',T:'🟦'},rows=[];
+  for(let i=0;i<G.attempts.length;i+=10)rows.push(G.attempts.slice(i,i+10).map(a=>map[a]).join(''));
+  let txt='Stellwerk '+G.day.no+' ('+WT[G.day.wd]+', '+G.tier+')\n'+rows.join('\n')+'\n'+fahrten(G.attempts.length);
+  if(/^https?:$/.test(location.protocol))txt+='\n'+location.origin+location.pathname;
+  return txt;
+}
+async function teilen(){
+  const txt=teilText(),btn=$('#teilen');
+  const fertig=()=>{btn.textContent='Kopiert';setTimeout(()=>{btn.textContent='Ergebnis teilen';},1600);};
+  try{if(navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({text:txt});return;}}
+  catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(txt);fertig();return;}catch(e){}
+  try{
+    const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();
+    if(ok){fertig();return;}
+  }catch(e){}
+  $('#meldung').textContent=txt;
+}
+
+/* ---------- Bedienung ---------- */
+$('#ab').addEventListener('click',()=>{
+  if(!G||BUSY)return;
+  if(G.phase!=='running')abfahrt();
+  else if(performance.now()-G.los>450){TEMPO=TEMPO>1?1:3;refresh();}     // während der Fahrt: Tempo umschalten
+});
+$('#teilen').addEventListener('click',teilen);
+$('#neustart').addEventListener('click',neustart);
+$('#zurueck').addEventListener('click',zurueck);
+$('#tipp').addEventListener('click',tipp);
+$('#ton').addEventListener('click',()=>{store.ton=store.ton===false;save();if(store.ton)KLANG.weiche();refresh();});
+$('#rang').addEventListener('click',()=>oeffneTafel('rang'));
+$('#dRang').addEventListener('click',()=>oeffneTafel('rang'));
+$('#dStat').addEventListener('click',()=>oeffneTafel('stat'));
+[tafel,archiv].forEach(d=>{
+  d.addEventListener('click',e=>{if(e.target===d)zu(d);});
+  d.querySelector('.zu').addEventListener('click',()=>zu(d));
+});
+$('#neu').addEventListener('click',()=>{
+  if(BUSY||!G)return;
+  if(G.mode==='free')startFree(G.tier);
+  else if(G.mode==='archiv')oeffneArchiv();
+  else if(G.mode==='lern'){if(G.lern<LERN.length-1)startLern(G.lern+1);else startDaily();}
+});
+$('#lSkip').addEventListener('click',()=>{if(BUSY)return;lernVorbei();startDaily();});
+$('#lernStart').addEventListener('click',()=>{if(!BUSY){startLern(0);window.scrollTo({top:0,behavior:'smooth'});}});
+$('#tabDaily').addEventListener('click',()=>{if(G&&!BUSY&&G.mode!=='daily'){lernVorbei();startDaily();}});
+$('#tabFree').addEventListener('click',()=>{
+  if(!G||BUSY||G.mode==='free')return;
+  lernVorbei();
+  if(freeG){RUN++;G=freeG;build();}else startFree(store.tier&&TIERS[store.tier]?store.tier:'leicht');
+});
+$('#tabArch').addEventListener('click',()=>{if(G&&!BUSY)oeffneArchiv();});
+document.querySelectorAll('#stufen button').forEach(b=>b.addEventListener('click',()=>{if(!BUSY)startFree(b.dataset.tier);}));
+$('#lupe').addEventListener('click',()=>{
+  const pl=$('#platte'),z=$('#zoomer'),an=!pl.classList.contains('gross');
+  pl.classList.toggle('gross',an);$('#lupe').setAttribute('aria-pressed',an);
+  if(an){z.scrollLeft=(z.scrollWidth-z.clientWidth)/2;z.scrollTop=VERT?z.scrollHeight:(z.scrollHeight-z.clientHeight)/2;}
+});
+setInterval(()=>{
+  if(!G||G.mode!=='daily')return;
+  if(heute().key!==G.day.key){if(G.phase!=='running'&&!BUSY)startDaily();return;}
+  if(G.phase==='solved')tickCountdown();
+},1000);
+const ERZW=/[?&]nacht=([012])/.exec(location.search);   // zum Ausprobieren: ?nacht=0 Tag, 1 Nacht, 2 Dämmerung
+let PHASE=null;
+function tageszeit(){
+  let ph;
+  if(ERZW)ph=['tag','nacht','daemmer'][+ERZW[1]];
+  else{
+    const ms=Date.now(),z=sonne(ms),D=30*60000;          // halbe Stunde vor Sonnenunter- und -aufgang dämmert es
+    ph=ms>=z.auf&&ms<z.unter-D?'tag':(ms>=z.unter-D&&ms<z.unter)||(ms<z.auf&&ms>=z.auf-D)?'daemmer':'nacht';
+  }
+  if(ph===PHASE)return;
+  PHASE=ph;document.body.classList.toggle('nacht',ph==='nacht');document.body.classList.toggle('daemmer',ph==='daemmer');
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=ph==='nacht'?'#0a1836':ph==='daemmer'?'#2a2f63':'#12305c';
+}
+tageszeit();setInterval(tageszeit,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tageszeit();});
+let rz=0;
+window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(G&&(window.innerWidth<720)!==VERT){RUN++;build(true);}},160);});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+if(store.daily||store.last)store.tut=1;          // wer schon gespielt hat, braucht die Lernpläne nicht
+if(store.tut)startDaily();else startLern(0);
+})();
+</script>
+</body>
+</html>
