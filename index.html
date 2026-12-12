@@ -324,7 +324,7 @@ body.daemmer{--blau:#2a2f63; --tief:#121a40; --oben:#a8536a; --leise:#cdc6dd}
   <section class="pult">
     <div class="zaehler"><span>Fahrten</span><span class="klappen" id="klappen"></span></div>
     <div class="zaehler"><span>Neustart</span>
-      <button id="neustart" class="rund" type="button" aria-label="Neustart: Weichen und Züge zurück auf Anfang">
+      <button id="neustart" class="rund" type="button" aria-label="Neustart: Züge zurück an den Start, Weichen bleiben">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V9h4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button></div>
     <button id="ab" class="ab" type="button"><span class="ring" aria-hidden="true"></span><span id="abText">Abfahrt</span></button>
@@ -360,7 +360,7 @@ body.daemmer{--blau:#2a2f63; --tief:#121a40; --oben:#a8536a; --leise:#cdc6dd}
       <li>An einer rot-weißen <b>Baustelle</b> ist Schluss. Kein Zug darf dort hineinfahren.</li>
       <li>Eine <b><span class="punkt" style="background:var(--cyan)"></span>Wechselweiche</b> springt nach jedem Zug um. Du stellst nur ihre Anfangslage.</li>
       <li><b><span class="punkt" style="background:#ff8a1f"></span><span class="punkt" style="background:#ff6fc0"></span>Gekoppelte Weichen</b> mit gleicher Farbe stellen sich immer gemeinsam um.</li>
-      <li><b>Neustart</b> stellt alle Weichen auf den Anfang zurück. Die gezählten Fahrten bleiben.</li>
+      <li><b>Neustart</b> holt die Züge zurück an den Start, die Weichen bleiben stehen. Eine laufende Fahrt wird dabei abgebrochen und zählt mit.</li>
       <li>Je weniger Fahrten, desto besser. Montag und Dienstag sind leicht, das Wochenende ist schwer.</li>
       <li>Nach einer missglückten Fahrt zeigen gepunktete Linien, wo jeder Zug gefahren ist. Während der Fahrt macht der Abfahrt-Knopf die Züge schneller.</li>
       <li><b>Zurück</b> nimmt den letzten Tipper zurück. Ein <b>Tipp</b> stellt eine Weiche richtig und kostet eine Fahrt.</li>
@@ -843,10 +843,11 @@ function startArchiv(no){return laden(async()=>{
   const t=tagAusNr(no),r=await tagesplan(t);
   neuesSpiel(Object.assign({mode:'archiv',P:r.P,tier:r.tier,seed:r.seed,day:t},ausStand(passt((store.archiv||{})[t.key],r.P))));
 });}
-function startFree(tier){return laden(async()=>{
-  const seed=1+Math.floor(Math.random()*2147483646),P=await erzeuge(seed,tier);
-  store.tier=tier;save();
-  neuesSpiel({mode:'free',P:P,tier:tier,seed:seed});freeG=G;
+function startFree(tier,alt){return laden(async()=>{            // alt = gemerkter Stand nach einem Neuladen
+  const seed=alt?alt.seed:1+Math.floor(Math.random()*2147483646),P=await erzeuge(seed,tier);
+  store.tier=tier;
+  neuesSpiel(Object.assign({mode:'free',P:P,tier:tier,seed:seed},alt?ausStand(passt(alt,P)):{}));freeG=G;
+  persist();
 });}
 
 /* ---------- Lernpläne: von Hand gebaut, je eine neue Regel ---------- */
@@ -1400,12 +1401,9 @@ function neustart(){
   if(BUSY||!G||G.phase==='solved')return;
   const abbruch=G.phase==='running';
   if(abbruch)G.attempts.push('A');
-  G.state=G.P.init.slice();G.hist=[];
-  G.fest.forEach((f,k)=>{if(f)G.state[k]=G.P.sol[k];});
-  resetRun();spurG.textContent='';meldeAus();
-  G.P.sw.forEach((_,k)=>labelSwitch(k));
+  resetRun();meldeAus();                       // Weichen und die Spur der letzten Fahrt bleiben stehen
   persist();refresh();
-  $('#meldung').textContent=(abbruch?'Fahrt abgebrochen, sie zählt mit. ':'')+'Alle Weichen stehen wieder wie am Anfang.';
+  $('#meldung').textContent=(abbruch?'Fahrt abgebrochen, sie zählt mit. ':'Züge zurück am Start. ')+'Die Weichen stehen wie zuvor.';
   einfahrt();
 }
 
@@ -1413,6 +1411,7 @@ function persist(){
   const d={state:G.state,attempts:G.attempts,solved:G.phase==='solved',fest:G.fest};
   if(G.mode==='daily')store.daily=Object.assign({},store.daily&&store.daily.key===G.day.key?store.daily:{},d,{key:G.day.key});
   else if(G.mode==='archiv'){store.archiv=store.archiv||{};store.archiv[G.day.key]=d;}
+  else if(G.mode==='free')store.frei=Object.assign({seed:G.seed,tier:G.tier},d);
   else return;
   save();
 }
@@ -1656,7 +1655,9 @@ $('#tabDaily').addEventListener('click',()=>{if(G&&!BUSY&&G.mode!=='daily'){lern
 $('#tabFree').addEventListener('click',()=>{
   if(!G||BUSY||G.mode==='free')return;
   lernVorbei();
-  if(freeG){RUN++;G=freeG;build();}else startFree(store.tier&&TIERS[store.tier]?store.tier:'leicht');
+  if(freeG){RUN++;G=freeG;build();}
+  else if(store.frei&&TIERS[store.frei.tier])startFree(store.frei.tier,store.frei);
+  else startFree(store.tier&&TIERS[store.tier]?store.tier:'leicht');
 });
 $('#tabArch').addEventListener('click',()=>{if(G&&!BUSY)oeffneArchiv();});
 document.querySelectorAll('#stufen button').forEach(b=>b.addEventListener('click',()=>{if(!BUSY)startFree(b.dataset.tier);}));
